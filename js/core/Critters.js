@@ -134,6 +134,24 @@ var Critters = (function(){
         return { lx: 12, rx: 20, ey: 13, mx: 16, my: 23 };
       }
     },
+    // the player's seat in the story: a clump of bamboo with a face on the
+    // middle stalk. Revealed as Vietnam ("bamboo diplomacy") only at the end.
+    bamboo: {
+      name: "the Bamboo", short: "Bamboo", role: "middle power", tag: "Roots deep. Bends with every wind. Never breaks.",
+      paint: function(c){
+        // two thin stalks behind
+        rect(c, 3, 9, 4, 23, "#5f9e3e"); rect(c, 3, 15, 4, 1, "#3c6f2a"); rect(c, 3, 25, 4, 1, "#3c6f2a");
+        rect(c, 25, 6, 4, 26, "#5f9e3e"); rect(c, 25, 13, 4, 1, "#3c6f2a"); rect(c, 25, 23, 4, 1, "#3c6f2a");
+        // leaves
+        poly(c, [[5, 9], [0, 4], [1, 10]], "#4a8f36"); poly(c, [[27, 6], [32, 1], [31, 8]], "#4a8f36");
+        poly(c, [[15, 4], [9, 0], [12, 5]], "#4a8f36"); poly(c, [[17, 4], [23, 0], [20, 6]], "#4a8f36");
+        // the main stalk, with a light edge and two nodes clear of the face
+        rect(c, 10, 3, 12, 29, "#8cc75a"); rect(c, 11, 3, 2, 29, "#b8e290");
+        rect(c, 10, 9, 12, 2, "#4f8a34"); rect(c, 10, 25, 12, 2, "#4f8a34");
+        poly(c, [[22, 26], [30, 22], [27, 28]], "#4a8f36");
+        return { lx: 13, rx: 19, ey: 16, mx: 16, my: 20 };
+      }
+    },
     tiger: {
       name: "the Tiger", short: "Tiger", role: "middle power", tag: "Hosts the data centres. Polices them in its own name.",
       paint: function(c){

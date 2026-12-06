@@ -18,6 +18,7 @@
   ["ts_bets", "TSBets"],
   ["ts_playground", "TSPlayground"],
   ["ts_reveal", "TSReveal"],
+  ["ts_bamboo", "TSBamboo"],
   ["ts_recap", "TSRecap"]
 ].forEach(function(s){
   SLIDES.push({

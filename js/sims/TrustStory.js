@@ -14,6 +14,7 @@
      7b TSRefund     the Panda says no (the bill: before or after?)
      7c TSMap        sort the bills (Quek's 2x2: ex ante/ex post, contingent or not)
      8 TSBackfire    too believable
+     14b TSBamboo    who was the Bamboo? (the player's seat = Vietnam)
 
   Depends on: Critters (js/core), TrustTable (chip economy), SignalingState
   (ROSTER postcards + EVIDENCE for the reveal), helpers (_add/_remove/publish).
@@ -917,9 +918,8 @@
       this.seatEls = {};
       this.g.seats.forEach(function(s){
         var el = h("div", "ts-seat" + (s === "you" ? " is-you" : ""));
-        if(s === "you") el.appendChild(h("div", "ts-you-badge", "YOU"));
-        else el.appendChild(crit(s, "neutral", 52));
-        el.appendChild(h("div", "ts-seat-name", s === "you" ? "you" : TrustTable.RULES[s].name));
+        el.appendChild(crit(s === "you" ? "bamboo" : s, "neutral", 52));
+        el.appendChild(h("div", "ts-seat-name", s === "you" ? "you · Bamboo" : TrustTable.RULES[s].name));
         el.appendChild(el._card = h("div", "ts-seat-card", "?"));
         el.appendChild(el._chips = h("div", "ts-seat-chips"));
         el._chips.textContent = self.g.chips[s] + " chips";
@@ -1252,8 +1252,8 @@
         self.cty.classList.add("is-shown");
         ev.style.visibility = "visible";
         sfx("coin_get", .5);
-        self.say("A match on <b>style</b>, not a verdict: these are real moves from 2023–2026. Want to see who everyone else was?");
-        self.next("what we learned →");
+        self.say("A match on <b>style</b>, not a verdict: these are real moves from 2023 to 2026. But you weren't a neighbour. <b>You were the Bamboo.</b>");
+        self.next("who was the Bamboo? →");
         self.nav.appendChild(button("unmask everyone", "ghost", function(){ self.unmask(); }));
       }, 1500);
     }
@@ -1274,6 +1274,127 @@
       o.appendChild(card);
       this.dom.appendChild(o);
       sfx("squeak", .4);
+    }
+  };
+
+  // ========================================================================
+  // 14b. WHO WAS THE BAMBOO? (the player's own seat: Vietnam)
+  // ========================================================================
+  // Vietnam calls its foreign policy "bamboo diplomacy". Evidence and the style
+  // mix come from the research notes; every item carries its source link.
+  var VIETNAM = {
+    // research mix { hedge .35, own .25, eagle .20, panda .12, verify .08 },
+    // folded onto the table's moves (hedge + own = middle, panda = open door)
+    style: { H: .60, E: .20, O: .12, V: .08 },
+    quote: "“Strong roots, solid stems and flexible branches.”",
+    quoteBy: "Nguyen Phu Trong, Dec 2021 (English translation)",
+    src: "https://vietnamnet.vn/en/diplomacy-pillars-highlighted-at-national-conference-on-foreign-affairs-801332.html",
+    // chronological; shown 5 per page. Every line was checked against a
+    // second source (research_notes/Vietnam bamboo evidence.md).
+    evidence: [
+      { date: "Sep 2023", text: "Lifts US ties to a Comprehensive Strategic Partnership; signs a chip memorandum.",
+        src: "https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2023/09/10/fact-sheet-president-joseph-r-biden-and-general-secretary-nguyen-phu-trong-announce-the-u-s-vietnam-comprehensive-strategic-partnership" },
+      { date: "Dec 2023", text: "Three months later, hosts Xi Jinping: a “shared future” with China.",
+        src: "https://tribune.com.pk/story/2449902/china-vietnam-hail-upgrade-of-ties-deals-on-rail-links-data" },
+      { date: "Sep 2024", text: "Sets a goal of 50,000 chip engineers and graduates by 2030.",
+        src: "https://en.vietnamplus.vn/human-resources-development-programme-for-semiconductor-industry-approved-post296999.vnp" },
+      { date: "Dec 2024", text: "Nvidia signs with Vietnam's government for AI centres and buys VinBrain.",
+        src: "https://www.thestar.com.my/tech/tech-news/2024/12/05/nvidia-signs-ai-cooperation-agreement-with-vietnamese-government" },
+      { date: "Jul 2025", text: "Trump announces 20% on Vietnam, 40% on transshipped goods. Never finalised.",
+        src: "https://www.aljazeera.com/economy/2025/7/2/trump-announces-deal-to-impose-20-tariff-on-trade-with-vietnam" },
+      { date: "Dec 2025", text: "Passes its own first AI law, 429 votes of 434.",
+        src: "https://e.vnexpress.net/news/tech/vietnam-innovation/national-assembly-passes-first-ever-law-on-artificial-intelligence-4993094.html" },
+      { date: "Jan 2026", text: "Viettel breaks ground on Vietnam's first domestic chip plant.",
+        src: "https://www.trendforce.com/news/2026/01/22/news-vietnam-breaks-ground-on-first-domestic-chip-plant-reportedly-aims-trial-production-by-2027/" },
+      { date: "Feb 2026", text: "Viettel switches on Vietnam's first Nvidia DGX B200 supercomputer.",
+        src: "https://english.vov.vn/en/society/viettel-launches-vietnams-first-nvidia-dgx-b200-supercomputer-for-ai-development-post1267372.vov" },
+      { date: "Sep 2026", text: "Researchers trace banned Nvidia chips diverted via Vietnam, India and Malaysia to China.",
+        src: "https://c4ads.org/reports/covert-compute/" },
+      { date: "Nov 2026", text: "Washington tightens AI chip licences for five neighbours, warning more may follow.",
+        src: "https://www.akingump.com/print/v2/content/1140706/bis-issues-interim-final-rule-restricting-remote-access-to-advanced-semiconductors-adding-five-countries-to-advanced-computing-license-requirements-and-formally-rescinding-ai-diffusion-rule.pdf" }
+    ]
+  };
+  function cosine(a, b){
+    var dot = 0, na = 0, nb = 0;
+    ["E", "H", "O", "V"].forEach(function(k){ dot += (a[k] || 0) * (b[k] || 0); na += (a[k] || 0) * (a[k] || 0); nb += (b[k] || 0) * (b[k] || 0); });
+    return na && nb ? dot / Math.sqrt(na * nb) : 0;
+  }
+  window.TSBamboo = class TSBamboo extends Scene {
+    static get cls(){ return "ts-bamboo"; }
+    build(){
+      var self = this, choices = TS.state.choices || [];
+      this.title("the reveal", "And who was the Bamboo?");
+      var wrap = h("div", "ts-reveal");
+      var left = h("div", "ts-rv-left ts-bb-left");
+      left.appendChild(this.fig = crit("bamboo", "neutral", 88, "you"));
+      var mine = null;
+      this.real = {};
+      if(choices.length){
+        mine = TrustTable.match(choices).mix;
+        left.appendChild(h("div", "ts-caption", "your moves <span class='ts-bb-key you'>▮</span> vs the real Bamboo <span class='ts-bb-key real'>▮</span>"));
+        ["E", "H", "O", "V"].forEach(function(k){
+          var r = h("div", "ts-mix ts-bb-mix");
+          r.appendChild(h("span", "", TrustTable.CHOICES[k].short));
+          var bars = h("div", "ts-bb-bars");
+          bars.appendChild(h("div", "ts-bar ic-" + k, "<div class='fill' style='width:" + Math.round(mine[k] * 100) + "%'></div>"));
+          bars.appendChild(self.real[k] = h("div", "ts-bar real", "<div class='fill' style='width:0%'></div>"));
+          r.appendChild(bars);
+          left.appendChild(r);
+        });
+      }
+      var right = h("div", "ts-rv-right");
+      right.appendChild(this.cty = h("div", "ts-rv-country", "&nbsp;"));
+      this.quote = h("div", "ts-bb-quote", "<b>" + VIETNAM.quote + "</b><span>" + VIETNAM.quoteBy + " <a href='" + VIETNAM.src + "' target='_blank' rel='noopener'>source</a></span>");
+      this.quote.style.visibility = "hidden";
+      right.appendChild(this.quote);
+      var ev = h("div", "ts-bb-ev"), PER = 5, pages = [];
+      for(var p0 = 0; p0 < VIETNAM.evidence.length; p0 += PER){
+        var ul = h("ul", "ts-evidence");
+        VIETNAM.evidence.slice(p0, p0 + PER).forEach(function(it){
+          var li = h("li", "", "<b>" + it.date + "</b> " + it.text + " ");
+          var a = h("a", "", "source"); a.href = it.src; a.target = "_blank"; a.rel = "noopener";
+          li.appendChild(a); ul.appendChild(li);
+        });
+        if(pages.length) ul.style.display = "none";
+        pages.push(ul); ev.appendChild(ul);
+      }
+      if(pages.length > 1){
+        var pg = 0, pager = h("div", "ts-bb-pager");
+        var lbl = h("span", "", "");
+        var flip = button("", "ghost", function(){
+          pages[pg].style.display = "none";
+          pg = (pg + 1) % pages.length;
+          pages[pg].style.display = "";
+          paint();
+          sfx("squeak", .3);
+        });
+        function paint(){
+          lbl.textContent = "page " + (pg + 1) + " of " + pages.length;
+          flip.textContent = pg + 1 < pages.length ? "more evidence →" : "← back to start";
+        }
+        paint();
+        pager.appendChild(lbl); pager.appendChild(flip);
+        ev.appendChild(pager);
+      }
+      ev.style.visibility = "hidden";
+      right.appendChild(ev);
+      wrap.appendChild(left); wrap.appendChild(right);
+      this.body.appendChild(wrap);
+      this.say("No rule, bending every round, keeping friends on both sides. The Bamboo was a real country too. Drumroll…");
+      sfx("drumroll", .45);
+      this.later(function(){
+        self.cty.innerHTML = "…you were <b>Vietnam</b>.";
+        self.cty.classList.add("is-shown");
+        self.quote.style.visibility = "visible";
+        ev.style.visibility = "visible";
+        mood(self.fig, "happy");
+        Object.keys(self.real).forEach(function(k){ self.real[k].firstChild.style.width = Math.round(VIETNAM.style[k] * 100) + "%"; });
+        sfx("coin_get", .5);
+        var line = "Vietnam calls it <b>bamboo diplomacy</b>: strong roots, solid stems, flexible branches.";
+        if(mine) line += " Your moves were <b>" + Math.round(cosine(mine, VIETNAM.style) * 100) + "% bamboo</b>.";
+        self.say(line + " Bending is a strategy too, as long as the roots hold.");
+        self.next("what we learned →");
+      }, 1500);
     }
   };
 

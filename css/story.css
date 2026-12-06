@@ -475,3 +475,42 @@
 #slideshow .ts-map-term{ white-space:normal; margin-top:3px; }
 #slideshow .ts-map-term b{ font-size:17px; letter-spacing:.04em; text-transform:uppercase; }
 #slideshow .ts-root .ts-map-bill span{ white-space:nowrap; }
+
+/* ---------- the Bamboo: neighbours card, seat, reveal ---------- */
+#slideshow .ts-hood-you{ grid-column:1 / -1; justify-self:center; width:560px; background:#e6f4d4; }
+#slideshow .ts-bb-left{ align-items:center; }
+#slideshow .ts-bb-left .ts-caption{ font-size:16px; }
+#slideshow .ts-bb-key.you{ color:var(--royal); } #slideshow .ts-bb-key.real{ color:#4f8a34; }
+#slideshow .ts-bb-mix{ width:100%; grid-template-columns:62px 1fr; }
+#slideshow .ts-bb-bars{ display:flex; flex-direction:column; gap:2px; }
+#slideshow .ts-bb-bars .ts-bar{ height:9px; }
+#slideshow .ts-bar.real .fill{ background:#6fae4a; transition:width .6s steps(6, end); }
+#slideshow .ts-bb-quote{ display:flex; flex-direction:column; font-size:22px; line-height:1.1; color:#3c6f2a; }
+#slideshow .ts-bb-quote span{ font-size:15px; color:#6b5444; }
+#slideshow .ts-bb-quote b{ font-weight:400; }
+/* 25 slides now: keep the footer dots on one row */
+#select .dot{ width:26px; height:26px; margin:0 4px; }
+/* neighbours: the Bamboo card must clear the narrator */
+#slideshow .ts-neighbours-fit, #slideshow .ts-hood{ gap:6px 16px; }
+#slideshow .ts-hood-card{ padding:4px 12px; }
+#slideshow .ts-hood-you{ padding:2px 12px; }
+#slideshow .ts-hood-you .critter-figure canvas{ width:44px !important; height:44px !important; }
+/* bamboo reveal: shorter left panel */
+#slideshow .ts-bb-left{ gap:3px; padding:8px 12px; }
+#slideshow .ts-bb-left .critter-figure canvas{ width:60px !important; height:60px !important; }
+#slideshow .ts-bb-left .ts-caption{ font-size:15px; line-height:1.1; }
+#slideshow .ts-bb-mix{ font-size:17px; gap:6px; }
+#slideshow .ts-bb-quote a{ color:var(--royal); }
+#slideshow .ts-bamboo .ts-evidence{ font-size:16px; gap:4px; }
+#slideshow .ts-bamboo .ts-rv-country{ font-size:28px; }
+#slideshow .ts-bamboo .ts-evidence{ display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:17px; line-height:1.1; }
+#slideshow .ts-bamboo .ts-bb-quote b{ font-size:21px; }
+#slideshow .ts-bamboo .ts-body{ gap:6px; }
+#slideshow .ts-bamboo .ts-rv-right{ gap:4px; }
+#slideshow .ts-bamboo .ts-rv-country{ font-size:26px; line-height:1; }
+#slideshow .ts-bamboo .ts-bb-quote b{ font-size:19px; }
+#slideshow .ts-bamboo .ts-evidence{ font-size:15px; line-height:1.05; gap:4px; }
+#slideshow .ts-bamboo .ts-evidence li{ padding:3px 7px; }
+#slideshow .ts-bb-ev{ display:flex; flex-direction:column; gap:5px; }
+#slideshow .ts-bb-pager{ display:flex; justify-content:flex-end; align-items:center; gap:10px; font-size:15px; color:#6b5444; }
+#slideshow .ts-root .ts-bb-pager .ts-btn{ font-size:15px; padding:1px 10px; }
