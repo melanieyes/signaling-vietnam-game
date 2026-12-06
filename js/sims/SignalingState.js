@@ -898,9 +898,9 @@
           text: "The Eagle kept paying in lost sales (Installment Costs) and put its reputation on the line (Tied-Hands). Because a bluffer would not keep paying, the signal was hard to fake, and it pushed the Panda to build its own chips faster. The middle powers inherited a real supply-chain windfall, with real lock-in risk."
         },
         slow: {
-          title: "Installment Costs (with an exit)",
-          kicker: "The Eagle paid in installments and kept an exit open, keeping the world fluid. The hedgers' native habitat: lock-in delayed, multi-alignment open, autonomy preserved while the giants hedged.",
-          text: "The Eagle chose a gradual enforcement strategy, paying costs over time (Installment Costs) that could be partly offset if circumstances changed (Reducible Costs). This kept the global state fluid and ambiguous. For a hedging middle power, this modular environment is your native habitat: it delayed immediate lock-in, allowing you to deploy multi-alignment diplomacy and preserve your strategic autonomy while the giants hedged their bets."
+          title: "Installment Costs (paid in stages)",
+          kicker: "The Eagle paid in small installments it could stop at any time, keeping the world fluid. The hedgers' native habitat: lock-in delayed, multi-alignment open, autonomy preserved while the giants hedged.",
+          text: "The Eagle chose a gradual enforcement strategy, paying costs over time (Installment Costs) in steps small enough that it could stop at any point. This kept the global state fluid and ambiguous. For a hedging middle power, this modular environment is your native habitat: it delayed immediate lock-in, allowing you to deploy multi-alignment diplomacy and preserve your strategic autonomy while the giants hedged their bets."
         },
         cheap: {
           title: "A Weak Tied-Hand (no real cost)",
@@ -935,8 +935,8 @@
       theory: "A Costly Move gives up real sales every year it stays in place (Installment Costs) and stakes reputation on follow-through (Tied-Hands). A bluffer would not keep paying, so only a genuinely resolved sender would pay it. That is why it separates the types: the Panda can read resolve straight off the price tag."
     },
     slow: {
-      title: "Installment Costs (with an exit)",
-      theory: "A Slow Burn pays its cost in stages (Installment Costs). Because it can be eased off, each stage is cheaper to fake than a one-off sacrifice, so it proves resolve slowly while keeping options open.",
+      title: "Installment Costs (paid in stages)",
+      theory: "A Slow Burn pays its cost in stages (Installment Costs). Each stage is small, so a bluffer can afford to copy the first few. Only a resolved sender keeps paying, so belief builds slowly, round by round, while options stay open.",
     },
     cheap: {
       title: "A Weak Tied-Hand",
@@ -946,10 +946,11 @@
 
   // The full set, for the static fallback when the slide is reached unplayed.
   var MECHANISMS = [
-    { name: "Sunk Costs",        def: "Paid up front and unrecoverable. The sender burns resources before any response, so only those who can absorb the loss pay it." },
-    { name: "Installment Costs", def: "Paid over time as the signal continues. Resolve is proven by sustained follow-through, not one upfront act." },
-    { name: "Reducible Costs",   def: "Partly avoidable if circumstances change. They allow a graceful exit, signaling intent while preserving flexibility." },
-    { name: "Tied-Hands Costs",  def: "Incurred only if the sender backs down. Reputation and audience costs that make reneging expensive and bind the sender to its word." }
+    // laid out as Quek's 2x2 (rows: ex ante, ex post; columns: contingent, non contingent)
+    { name: "Reducible Costs",   def: "Ex ante, contingent. Paid up front, but paid back if the sender follows through. A bluffer never collects, so even a small one convinces." },
+    { name: "Sunk Costs",        def: "Ex ante, non contingent. Paid up front and never recovered, whatever happens next. Only a sender who can absorb the loss pays it." },
+    { name: "Tied-Hands Costs",  def: "Ex post, contingent. Paid only if the sender backs down: reputation and audience costs that make reneging expensive." },
+    { name: "Installment Costs", def: "Ex post, non contingent. Paid over time as the signal continues. Resolve shows in sustained follow through, not one upfront act." }
   ];
 
   // ---------------------------------------------------------------------------
@@ -1315,7 +1316,7 @@
     }
     return "<div class='mech-breakdown'>" +
         "<p class='mech-bd-title'>The Four Costly-Signaling Mechanisms</p>" +
-        "<p class='mech-bd-sub'>Play the game and your Eagle signal will light up the ones it used. The theory, in brief:</p>" +
+        "<p class='mech-bd-sub'>You sorted these four bills in the story: pay now or later (ex ante or ex post), and does backing down change the bill (contingent or not). Play hard mode and your Eagle signal will light up the ones it used.</p>" +
         "<div class='mech-bd-grid'>" + items + "</div>" +
       "</div>";
   }

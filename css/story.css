@@ -418,3 +418,60 @@
 #slideshow .ts-bet-n{ font-size:17px; }
 /* reveal: "Middle" ran into its bar */
 #slideshow .ts-mix{ grid-template-columns:68px 1fr 52px; gap:6px; }
+
+/* ---------- 7b. the Panda says no ---------- */
+#slideshow .ts-refund-top{ width:100%; justify-content:space-between; padding:0 30px; }
+#slideshow .ts-refund-top .ts-coin{ width:120px; height:36px; font-size:20px; }
+#slideshow .ts-three{ gap:18px; }
+#slideshow .ts-three .ts-opt{ width:230px; padding:8px 10px; gap:3px; }
+#slideshow .ts-three .ts-opt-t{ font-size:24px; }
+#slideshow .ts-three .ts-opt-s{ font-size:17px; line-height:1.1; min-height:38px; }
+#slideshow .ts-ctrl .ts-table2{ font-size:18px; }
+#slideshow .ts-ctrl .ts-table2 td{ text-align:center; }
+
+/* ---------- 7c. sort the bills ---------- */
+#slideshow .ts-map{ display:flex; align-items:center; gap:22px; }
+#slideshow .ts-map-tray{ width:200px; display:flex; flex-direction:column; gap:8px; }
+#slideshow .ts-root .ts-map-bill{ display:flex; align-items:center; gap:10px; font-size:20px; padding:4px 10px; cursor:grab; }
+#slideshow .ts-map-bill .ts-prop{ width:32px; height:32px; }
+#slideshow .ts-map-bill.is-used{ visibility:hidden; }
+#slideshow .ts-map-lesson{ font-size:19px; padding:8px 10px; }
+#slideshow .ts-map-grid{ display:grid; grid-template-columns:96px 270px 270px; grid-template-rows:auto 128px 128px; gap:6px; }
+#slideshow .ts-map-col, #slideshow .ts-map-row{ display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-size:18px; line-height:1.1; }
+#slideshow .ts-map-col b, #slideshow .ts-map-row b{ color:var(--royal); }
+#slideshow .ts-map-book{ margin-top:2px; font-size:16px; color:var(--rust); letter-spacing:.08em; text-transform:uppercase; animation:ts-pop .25s steps(3, end); }
+#slideshow .ts-map-cell{ display:flex; align-items:center; gap:10px; padding:6px 10px; background:rgba(255,253,246,.7); box-shadow:var(--px-ring); cursor:pointer; }
+#slideshow .ts-map-cell:hover{ background:#fff3c4; }
+#slideshow .ts-map-cell.is-full{ background:#fffdf6; cursor:default; box-shadow:var(--px-ring), 0 4px 0 0 var(--ink); animation:ts-pop .25s steps(3, end); }
+#slideshow .ts-map-cell.is-wrong{ animation:ts-shake .3s steps(4, end); }
+@keyframes ts-shake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-5px); } 75%{ transform:translateX(5px); } }
+#slideshow .ts-map-q{ width:100%; text-align:center; font-size:34px; color:#b9a48c; }
+#slideshow .ts-map-cell .ts-prop{ width:40px; height:40px; flex:0 0 40px; }
+#slideshow .ts-map-name{ font-size:21px; color:var(--royal); }
+#slideshow .ts-map-lock{ font-size:16px; line-height:1.1; }
+#slideshow .ts-map-term{ font-size:14px; margin-top:2px; }
+#slideshow .ts-map-term b{ font-size:17px; color:var(--rust); }
+/* 7b/7c fit pass: keep the choice row clear of the narrator */
+#slideshow .ts-refund-top .ts-crit, #slideshow .ts-refund-top canvas{ max-height:56px; }
+#slideshow .ts-three .ts-prop{ width:36px; height:36px; }
+#slideshow .ts-three .ts-opt-t{ font-size:21px; line-height:1; }
+#slideshow .ts-three .ts-opt-s{ font-size:16px; min-height:0; }
+#slideshow .ts-three .ts-opt .ts-btn{ padding:1px 14px; font-size:16px; }
+#slideshow .ts-refund .ts-body{ gap:8px; justify-content:flex-start; }
+#slideshow .ts-refund .ts-ctrl{ min-height:56px; }
+#slideshow .ts-refund .ts-ctrl .ts-choice{ min-width:230px; padding:3px 14px; }
+#slideshow .ts-map-col span, #slideshow .ts-map-row span{ display:block; }
+#slideshow .ts-map-grid{ grid-template-columns:96px 285px 285px; }
+#slideshow .ts-map-term{ white-space:nowrap; }
+#slideshow .ts-map-term b{ font-size:16px; }
+#slideshow .ts-map{ gap:16px; }
+#slideshow .ts-map-tray{ width:170px; }
+#slideshow .ts-map-lesson{ font-size:17px; }
+#slideshow .ts-map-grid{ grid-template-columns:88px 290px 290px; }
+#slideshow .ts-map-cell{ min-width:0; overflow:hidden; }
+#slideshow .ts-map-cell .ts-prop{ width:36px; height:36px; flex:0 0 36px; }
+#slideshow .ts-map-txt{ min-width:0; flex:1 1 auto; }
+#slideshow .ts-map-lock{ font-size:15px; }
+#slideshow .ts-map-term{ white-space:normal; margin-top:3px; }
+#slideshow .ts-map-term b{ font-size:17px; letter-spacing:.04em; text-transform:uppercase; }
+#slideshow .ts-root .ts-map-bill span{ white-space:nowrap; }

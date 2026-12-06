@@ -11,6 +11,8 @@
      5 TSJar         the bean jar        13 TSPlayground  three dials
      6 TSSecret      you are the Eagle   14 TSReveal      who you played like
      7 TSFearon      burn or swear?      15 TSRecap       what we learned
+     7b TSRefund     the Panda says no (the bill: before or after?)
+     7c TSMap        sort the bills (Quek's 2x2: ex ante/ex post, contingent or not)
      8 TSBackfire    too believable
 
   Depends on: Critters (js/core), TrustTable (chip economy), SignalingState
@@ -238,12 +240,12 @@
       why: "Free to say. Bluffers say it too." },
     { key: "furnace", move: "throws 4 of its own chips into a furnace. Today.", cost: "costs it: 4 chips, gone for good", truth: true,
       why: "A bluffer won't burn chips for a threat it never means to carry out." },
-    { key: "pledge",  move: "swears it on live TV. If it backs down, its own voters punish it.", cost: "costs it: nothing now, 6 chips if it backs down", truth: true,
+    { key: "pledge",  move: "swears it on live TV. If it backs down, its own voters punish it.", cost: "costs it: nothing now, 7 chips if it backs down", truth: true,
       why: "Cheap only if you mean it. A bluffer would have to back down, and pay." },
     { key: "meter",   move: "starts paying 1 chip a month for inspectors at the border.", cost: "costs it: 1 chip, every month", truth: true,
       why: "Small, but it keeps paying. Bluffers stop paying fast." },
-    { key: "jar",     move: "puts 3 chips in a jar. It gets them all back if it drops the threat.", cost: "costs it: nothing, in the end", truth: false,
-      why: "A cost you get refunded isn't a cost. Bluffers love a refund." }
+    { key: "jar",     move: "locks 3 chips in a war chest. It gets them back only if it carries out the threat.", cost: "costs it: 3 chips now, back only if it follows through", truth: true,
+      why: "A bluffer never follows through, so it never sees those chips again." }
   ];
   // props are 16x16 pixel sprites painted on a canvas (VT323 has no emoji)
   var PROP_PAL = { k: "#2a1a14", w: "#fffdf6", y: "#ffd84a", o: "#f08a24", r: "#d8483e", g: "#b9c3c9",
@@ -253,7 +255,7 @@
     furnace: [".......r........","......rr........",".....rorr...r...","....rooor..rr...","...rooyoor.ror..","...royyyorroor..","..rooyyyyooyor..","..royywwyyyyor..","..roywwwwyyyor..","...rywwwwwyor...","kkkkkkkkkkkkkkkk","knnnknnnknnnknnk","kkkkkkkkkkkkkkkk","knknnnknnnknnnkk","kkkkkkkkkkkkkkkk"],
     pledge: ["................","..........kk....",".........kbk....","........kbbk....","..kkkkkkbbbk....","..kwwkbbbbbk.y..","..kwwkbbbbbk..y.","..kwwkbbbbbk.yy.","..kwwkbbbbbk..y.","..kkkkkbbbbk.y..","....kk..kbbk....","....kk...kbk....","...kkkk...kk...."],
     meter: [".....kkkkkk.....","...kkwwwwwwkk...","..kwwwwkwwwwwk..",".kwwwwwkwwwwwwk.",".kwwwwwkwwwwwwk.","kwwwwwwkwwwwwwwk","kwwwwwwkwwwwwwwk","kwwwwwwkkkkkwwwk","kwwwwwwwwwwwwwwk","kwwwwwwwwwwwwwwk",".kwwwwwwwwwwwwk.",".kwwwwwwwwwwwwk.","..kwwwwwwwwwwk..","...kkwwwwwwkk...",".....kkkkkk....."],
-    jar: ["................","....kkkkkkkk....","....knnnnnnk....",".....kkkkkk.....","....kggggggk....","...kgwggggggk...","...kgwgccgggk...","...kgwccccggk...","...kgccyyccgk...","...kgccyyccgk...","...kgccccccgk...","...kggccccggk...","...kggggggggk...","....kkkkkkkk...."],
+    jar: ["..kkkkkkkkkkkk..",".knnnnnnnnnnnnk.","knnnnnnnnnnnnnnk","knnnnnnnnnnnnnnk","kkkkkkkkkkkkkkkk","kyyknnnyynnnkyyk","kyyknnykkynnkyyk","kkkkkkykkykkkkkk","kyyknnnyynnnkyyk","knnknnnnnnnnknnk","knnknnnnnnnnknnk","kyyknnnnnnnnkyyk","kkkkkkkkkkkkkkkk"],
     flashlight: ["................","................","..........yyy...",".........yyyyy..","kkkkkkkkyyywyy..","kgggggkkyywwwy..","kgwgggkbkywwwy..","kgggggkbkywwwy..","kgggggkkyywwwy..","kkkkkkkkyyywyy..",".........yyyyy..","..........yyy..."]
   };
   function prop(key){
@@ -339,7 +341,7 @@
     { key: "furnace", name: "The Iron Eagle", line: "Pays up front. The chips are gone either way.",    term: "sunk cost" },
     { key: "pledge",  name: "The Oath-Taker", line: "Pays nothing today. Pays a lot if it backs down.", term: "tied hands" },
     { key: "meter",   name: "The Slow Payer", line: "Pays a little, every month, for as long as it means it.", term: "installment cost" },
-    { key: "jar",     name: "The Refunder",   line: "Seems to pay, but gets it back if it quits.",      term: "reducible cost" }
+    { key: "jar",     name: "The War Chest",  line: "Pays now. Gets it back only if it follows through.", term: "reducible cost" }
   ];
   window.TSMeet = class TSMeet extends Scene {
     build(){
@@ -353,7 +355,7 @@
         card.firstChild.appendChild(prop(c.key));
         card.firstChild.appendChild(h("div", "ts-flip-tap", "tap to flip"));
         var back = card.lastChild;
-        back.appendChild(crit("eagle", k === 0 || k === 4 ? "happy" : "angry", 44));
+        back.appendChild(crit("eagle", k === 0 ? "happy" : "angry", 44));
         back.appendChild(h("div", "ts-flip-name", c.name));
         back.appendChild(h("div", "ts-flip-line", c.line));
         back.appendChild(h("div", "ts-flip-term", "the books call it: <b>" + c.term + "</b>"));
@@ -378,9 +380,9 @@
   // ========================================================================
   var JAR = {
     words:   { label: "Words",       serious: 10, bluff: 10 },
-    jar:     { label: "Refund jar",  serious: 9,  bluff: 8 },
     meter:   { label: "Meter",       serious: 7,  bluff: 3 },
     pledge:  { label: "Pledge",      serious: 8,  bluff: 2 },
+    jar:     { label: "War chest",   serious: 9,  bluff: 2 },
     furnace: { label: "Furnace",     serious: 7,  bluff: 1 }
   };
   window.TSJar = class TSJar extends Scene {
@@ -434,7 +436,7 @@
       this.tried[k] = true;
       var n = Object.keys(this.tried).length;
       if(k === "words") this.say("Everyone talks, so no bean falls out. The Panda is <b>exactly as unsure as before</b>.");
-      else if(k === "jar") this.say("Almost every bluffer will pay a cost it gets back. The Panda <b>barely moves</b>.");
+      else if(k === "jar") this.say("A serious Eagle gets its chips back. A bluffer just loses them. So <b>even a small chest</b> scares the bluffers out.");
       else this.say("Bluffers won't pay this, so they fall out. What's left is mostly serious. <b>That's what a costly signal does.</b>");
       if(n >= 2 && !this.nav.firstChild) this.next("now you're the Eagle →");
     }
@@ -570,6 +572,212 @@
         "<tr><th>Swear</th><td>+10</td><td><b>trapped</b>: carry out the cut-off, or lose 7</td></tr>";
       this.ctrl.appendChild(t);
       this.say("A pledge is cheap <b>until it's tested</b>, then it's a trap. Burned chips are gone, but never trap you. That's <b>Fearon</b>'s choice: tie your hands, or sink costs.");
+      this.next("the Panda says no →");
+    }
+  };
+
+  // ========================================================================
+  // 7b. THE PANDA SAYS NO (play the bill: before or after, and does
+  //     backing down change it? Quek's war chest = reducible cost)
+  // ========================================================================
+  // CUT is what carrying out the cut-off costs you; a bluffer's own chip
+  // firms get hurt, a serious Eagle was ready for it.
+  var CUT = { serious: 1, bluff: 8 };
+  var BILLS = {
+    burn:  { prop: "furnace", t: "Burn 7",     s: "Pay 7 now. Gone whatever happens.",             now: 7, refund: 0, back: 0 },
+    swear: { prop: "pledge",  t: "Swear on TV", s: "Pay nothing now. Lose 7 only if you back down.", now: 0, refund: 0, back: 7 },
+    chest: { prop: "jar",     t: "War chest",   s: "Lock 3 now. Get them back if you follow through.", now: 3, refund: 3, back: 0 }
+  };
+  function billCost(sig, type, act){
+    var b = BILLS[sig];
+    return act === "carry" ? b.now - b.refund + CUT[type] : b.now + b.back;
+  }
+  var REFUND_NOTE = {
+    serious: {
+      burn:  "The 7 were gone before the Panda even answered. You are free to walk, but they never come back.",
+      swear: "Free up front. Backing down would cost 7, so carrying out the cut-off is cheaper. The pledge kept you honest.",
+      chest: "You followed through, so the chest paid you back. Your only cost was the cut-off itself."
+    },
+    bluff: {
+      burn:  "The same 7 a serious Eagle pays. A burn bills everyone alike, before anyone answers.",
+      swear: "The trap: carrying out costs 8, backing down costs 7. A bluffer loses either way, so <b>a bluffer never swears</b>.",
+      chest: "You walk away, so the chest keeps your 3. <b>Bluffers never collect.</b>"
+    }
+  };
+  window.TSRefund = class TSRefund extends Scene {
+    static get cls(){ return "ts-refund"; }
+    build(){
+      var self = this;
+      this.title("chapter 2 · cost", "The Panda says no.");
+      this.type = "serious"; this.done = { serious: 0, bluff: 0 };
+      var top = h("div", "ts-face-off ts-refund-top");
+      var er = h("div", "ts-side row");
+      er.appendChild(this.eagle = crit("eagle", "angry", 64, "you"));
+      er.appendChild(this.pile = pile(10, { cls: "small" }));
+      er.appendChild(this.who = h("div", "ts-coin serious", "SERIOUS"));
+      var pr = h("div", "ts-side row");
+      pr.appendChild(this.pbub = bubble("“Go on. Show me.”", "point-right"));
+      pr.appendChild(this.panda = crit("panda", "neutral", 64, "the Panda"));
+      top.appendChild(er); top.appendChild(pr);
+      this.body.appendChild(top);
+      this.opts = h("div", "ts-two ts-three");
+      Object.keys(BILLS).forEach(function(k){
+        var b = BILLS[k], o = h("div", "ts-opt");
+        o.appendChild(prop(b.prop));
+        o.appendChild(h("div", "ts-opt-t", b.t));
+        o.appendChild(h("div", "ts-opt-s", b.s));
+        o.appendChild(button("send", "", function(){ self.pick(k, o); }));
+        self.opts.appendChild(o);
+      });
+      this.body.appendChild(this.opts);
+      this.ctrl = h("div", "ts-ctrl");
+      this.body.appendChild(this.ctrl);
+      this.say("You're <b>serious</b> again, but this time the Panda <b>refuses</b>. Pick a signal and watch <b>when</b> the bill arrives.");
+    }
+    reset(type){
+      this.type = type;
+      this.who.className = "ts-coin " + type;
+      this.who.textContent = type === "bluff" ? "BLUFFING" : "SERIOUS";
+      mood(this.eagle, type === "bluff" ? "neutral" : "angry"); mood(this.panda, "neutral");
+      this.pbub.innerHTML = "“Go on. Show me.”";
+      setPile(this.pile, 10, true);
+      this.opts.style.display = "";
+      this.opts.querySelectorAll(".ts-opt").forEach(function(o){ o.classList.remove("is-picked"); });
+      this.opts.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
+      this.ctrl.innerHTML = "";
+      this.say(type === "bluff"
+        ? "Now you're <b>bluffing</b>: a real cut-off would hurt your own chip firms, so carrying it out costs you <b>8</b>. Pick a signal."
+        : "You're <b>serious</b>. Carrying out the cut-off costs you just <b>1</b>. Pick a signal.");
+    }
+    pick(sig, card){
+      var self = this, b = BILLS[sig], type = this.type;
+      this.opts.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+      card.classList.add("is-picked");
+      if(b.now){ setPile(this.pile, 10 - b.now); floatText(this, this.pile, -b.now); sfx("coin_insert", .4); }
+      this.say(b.now ? "Bill <b>before</b> the Panda answers: <b>" + b.now + " chips</b>." : "Bill before the Panda answers: <b>nothing</b>. So far.");
+      this.later(function(){
+        self.pbub.innerHTML = "“Not scared. Do it, then.”";
+        mood(self.panda, "angry"); sfx("thump", .4);
+        var walkWhy = sig === "burn" ? "the 7 stay burned" : sig === "swear" ? "your voters take 7" : "the chest keeps your 3";
+        var carryWhy = "the cut-off costs you " + CUT[type] + (sig === "chest" ? ", and you get the 3 back" : "");
+        self.ctrl.innerHTML = "";
+        self.ctrl.appendChild(button("<b>carry it out</b><span>" + carryWhy + "</span>", "ts-choice", function(){ self.act(sig, "carry"); }));
+        self.ctrl.appendChild(button("<b>back down</b><span>" + walkWhy + "</span>", "ts-choice", function(){ self.act(sig, "walk"); }));
+      }, 900);
+    }
+    act(sig, how){
+      var self = this, type = this.type;
+      var cost = billCost(sig, type, how), other = billCost(sig, type, how === "carry" ? "walk" : "carry");
+      this.ctrl.innerHTML = "";
+      setPile(this.pile, 10 - cost);
+      if(how === "carry" && BILLS[sig].refund){ fly(this, this.panda, this.pile, BILLS[sig].refund); sfx("coin_get"); }
+      else sfx(cost > 6 ? "bonk" : "thump", .4);
+      mood(this.eagle, cost > 6 ? "worried" : "happy");
+      this.done[type]++;
+      this.say("Total bill: <b>" + plural(cost, "chip") + "</b> (the other choice: " + other + "). " + REFUND_NOTE[type][sig]);
+      this.ctrl.appendChild(button("try another signal", "ghost", function(){ self.reset(type); }));
+      if(this.done.serious && this.done.bluff) this.ctrl.appendChild(button("compare all three →", "", function(){ self.summary(); }));
+      else this.ctrl.appendChild(button(type === "serious" ? "now try it bluffing →" : "back to serious →", "", function(){ self.reset(type === "serious" ? "bluff" : "serious"); }));
+    }
+    summary(){
+      this.opts.style.display = "none";
+      this.ctrl.innerHTML = "";
+      function best(sig, type){ return Math.min(billCost(sig, type, "carry"), billCost(sig, type, "walk")); }
+      var t = h("table", "ts-table2");
+      t.innerHTML =
+        "<tr><th></th><th>when it bills you</th><th>serious pays</th><th>bluffer pays</th></tr>" +
+        "<tr><th>Burn</th><td>before, whatever happens</td><td>" + best("burn", "serious") + "</td><td>" + best("burn", "bluff") + "</td></tr>" +
+        "<tr><th>Swear</th><td>after, only if you back down</td><td>" + best("swear", "serious") + "</td><td>" + best("swear", "bluff") + "</td></tr>" +
+        "<tr><th>War chest</th><td>before, refunded if you follow through</td><td>" + best("chest", "serious") + "</td><td>" + best("chest", "bluff") + "</td></tr>";
+      this.ctrl.appendChild(t);
+      mood(this.eagle, "neutral"); mood(this.panda, "worried");
+      this.say("A burn bills everyone the same. The pledge and the chest are cheap <b>if you mean it</b> and bite <b>if you bluff</b>. Two questions sort them: <b>when</b> do you pay, and does <b>backing down</b> change the bill?");
+      this.next("sort the bills →");
+    }
+  };
+
+  // ========================================================================
+  // 7c. SORT THE BILLS (Quek's 2x2: ex ante / ex post x contingent or not)
+  // ========================================================================
+  var SORT = [
+    { key: "furnace", name: "Furnace",   r: 0, c: 1, lock: "Paid now. Gone whatever you do.",              term: "sunk cost" },
+    { key: "jar",     name: "War chest", r: 0, c: 0, lock: "Paid now. Comes back if you follow through.",  term: "reducible cost" },
+    { key: "pledge",  name: "Pledge",    r: 1, c: 0, lock: "Free now. Costs you only if you back down.",   term: "tied hands" },
+    { key: "meter",   name: "Meter",     r: 1, c: 1, lock: "Paid later, bit by bit. Gone whatever you do.", term: "installment cost" }
+  ];
+  window.TSMap = class TSMap extends Scene {
+    build(){
+      var self = this;
+      this.title("chapter 2 · cost", "Every bill has two questions.");
+      this.sel = null; this.placed = 0;
+      var wrap = h("div", "ts-map");
+      this.tray = h("div", "ts-map-tray");
+      SORT.forEach(function(s){
+        var b = button("", "ghost ts-map-bill", function(){ self.select(s, b); });
+        b.appendChild(prop(s.key)); b.appendChild(h("span", "", s.name));
+        b.draggable = true;
+        b.addEventListener("dragstart", function(ev){ self.select(s, b); if(ev.dataTransfer) ev.dataTransfer.setData("text/plain", s.key); });
+        s.btn = b;
+        self.tray.appendChild(b);
+      });
+      var grid = h("div", "ts-map-grid");
+      grid.appendChild(h("div", "ts-map-corner"));
+      this.colHead = [h("div", "ts-map-col", "<span>backing down <b>changes</b> it</span>"), h("div", "ts-map-col", "<span><b>same</b> bill, no matter what</span>")];
+      this.colHead.forEach(function(c){ grid.appendChild(c); });
+      this.rowHead = []; this.cells = [];
+      ["pay <b>now</b>", "pay <b>later</b>"].forEach(function(lbl, r){
+        var rh = h("div", "ts-map-row", "<span>" + lbl + "</span>"); self.rowHead.push(rh); grid.appendChild(rh);
+        [0, 1].forEach(function(c){
+          var cell = h("div", "ts-map-cell", "<span class='ts-map-q'>?</span>");
+          cell.addEventListener("click", function(){ self.drop(r, c, cell); });
+          cell.addEventListener("dragover", function(ev){ ev.preventDefault(); });
+          cell.addEventListener("drop", function(ev){ ev.preventDefault(); self.drop(r, c, cell); });
+          self.cells.push(cell); grid.appendChild(cell);
+        });
+      });
+      wrap.appendChild(this.tray); wrap.appendChild(grid);
+      this.body.appendChild(wrap);
+      this.say("Tap a bill, then tap its box (or drag it). <b>When</b> does it cost you? And does <b>backing down</b> change the price?");
+    }
+    select(s, b){
+      if(s.done) return;
+      this.tray.querySelectorAll(".ts-map-bill").forEach(function(x){ x.classList.remove("is-on"); });
+      b.classList.add("is-on"); this.sel = s;
+    }
+    drop(r, c, cell){
+      var s = this.sel;
+      if(!s || cell.classList.contains("is-full")) return;
+      if(s.r !== r || s.c !== c){
+        cell.classList.remove("is-wrong"); void cell.offsetWidth; cell.classList.add("is-wrong");
+        sfx("bonk", .35);
+        this.say(s.r !== r
+          ? "Not quite. Think about <b>when</b>: does the " + s.name.toLowerCase() + " cost you before the Panda answers, or after?"
+          : "Not quite. Think about <b>backing down</b>: would it change what the " + s.name.toLowerCase() + " costs you?");
+        return;
+      }
+      s.done = true; this.sel = null;
+      s.btn.classList.remove("is-on"); s.btn.disabled = true; s.btn.classList.add("is-used");
+      cell.innerHTML = "";
+      cell.classList.add("is-full");
+      cell.appendChild(prop(s.key));
+      var txt = h("div", "ts-map-txt");
+      txt.appendChild(h("div", "ts-map-name", s.name));
+      txt.appendChild(h("div", "ts-map-lock", s.lock));
+      txt.appendChild(s.termEl = h("div", "ts-map-term", ""));
+      cell.appendChild(txt);
+      sfx("coin_get", .35);
+      this.say("<b>" + s.name + ":</b> " + s.lock);
+      if(++this.placed === SORT.length) this.later(this.reveal.bind(this), 900);
+    }
+    reveal(){
+      var R = ["ex ante", "ex post"], C = ["contingent", "non contingent"];
+      this.rowHead.forEach(function(e, i){ e.appendChild(h("div", "ts-map-book", R[i])); });
+      this.colHead.forEach(function(e, i){ e.appendChild(h("div", "ts-map-book", C[i])); });
+      SORT.forEach(function(s){ s.termEl.innerHTML = "<b>" + s.term + "</b>"; });
+      this.tray.innerHTML = "";
+      this.tray.appendChild(h("div", "ts-lesson ts-map-lesson", "Paying now shows the Panda something it can <b>count</b>. Paying later asks it to <b>trust</b> you will pay."));
+      sfx("coin_get");
+      this.say("Pay now or later: <b>ex ante</b> or <b>ex post</b>. Does backing down change the bill: <b>contingent</b> or not. Fearon found two of these boxes. <b>Quek</b> filled all four.");
       this.next("one more twist →");
     }
   };

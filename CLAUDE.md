@@ -60,8 +60,9 @@ Note: `index.html` still references `js/sims/PD.js` and `js/sims/Tournament.js`,
 - Balance check: a Node sim over all seats lives outside the repo; no single card should win most runs, every seat should have a winnable mix.
 
 ## The Story (main game, Trust-style, Dec 2026)
-- The game now opens with 15 short screens modelled on Nicky Case's "The Evolution of Trust": play first, name it after, one idea per screen, and chips as the one thing everyone counts.
+- The game now opens with 17 short screens modelled on Nicky Case's "The Evolution of Trust": play first, name it after, one idea per screen, and chips as the one thing everyone counts.
 - `js/sims/TrustTable.js` holds the pure chip economy: the Eagle's type, signals, the six neighbours' one-line rules, payoffs `PAY`, and `match()`. It runs in node, so balance-sim it before changing `PAY` or the rules.
 - `js/sims/TrustStory.js` holds the screens: a `Scene` base class plus TSTitle … TSRecap. Props are 16×16 pixel sprites drawn on canvas, because VT323 has no emoji. State lives in `window.TS.state`.
 - `js/slides/9_Slides_Story.js` registers the slide ids `ts_*`. `css/story.css` holds the styles.
-- Slide order is: story → hard mode (signaling_level1–3) → appendix (advanced, theory, synthesis) → credits. 0/1/2/4_Slides are no longer loaded.
+- Slide order (index.html load order) is: story → theory → synthesis → credits → hard mode (signaling_level1–3, an optional bonus reached from TSRecap). 0/1/2/4_Slides are no longer loaded.
+- Quek's four costs, as the story teaches them (Dec 2026 audit): after `ts_fearon` come `ts_refund` (TSRefund: the Panda refuses, play the bill as serious and as a bluffer) and `ts_map` (TSMap: sort furnace / war chest / pledge / meter into the 2x2). Grid: ex ante + contingent = reducible, ex ante + non contingent = sunk, ex post + contingent = tied hands, ex post + non contingent = installment. Reducible means paid now, refunded only if the sender FOLLOWS THROUGH (the story's "war chest"); it is the most credible, not a refund for quitting. Quek's term is "reducible costs", not "reducing power".

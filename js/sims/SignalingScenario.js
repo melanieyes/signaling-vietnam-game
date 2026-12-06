@@ -1563,7 +1563,7 @@ function SignalingTypology(config){
   var mappings = [
     { move: "Costly Move",    tags: ["installment", "tied-hands"] },
     { move: "Cheap Promise",  tags: ["weak tied-hands"] },
-    { move: "Slow Burn",      tags: ["installment (with an exit)"] },
+    { move: "Slow Burn",      tags: ["installment (paid in stages)"] },
     { move: "Verify & Track", tags: ["installment"] }
   ];
 

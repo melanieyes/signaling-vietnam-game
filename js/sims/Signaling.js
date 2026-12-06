@@ -56,7 +56,7 @@ function Signaling(config){
         T: {
           label: "Training Compute Thresholds", short_label: "Thresholds", cost_level: "Low to moderate", visibility: "Medium",
           reversibility: "Moderate", type_gap: "Smallest",
-          dominant_cost_mechanism: ["Tying hands", "Recalibration cost"],
+          dominant_cost_mechanism: ["Tying hands (weak)"],
           description: "Creates measurable compute triggers for reporting, evaluation, or oversight.",
           belief_effect: "Weak to moderate update. Both High and Low Resolve types can announce thresholds.",
           risk: "May become a pooling signal if it is easy to announce but weakly enforced.",

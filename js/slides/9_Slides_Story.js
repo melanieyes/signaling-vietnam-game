@@ -9,6 +9,8 @@
   ["ts_jar", "TSJar"],
   ["ts_secret", "TSSecret"],
   ["ts_fearon", "TSFearon"],
+  ["ts_refund", "TSRefund"],
+  ["ts_map", "TSMap"],
   ["ts_backfire", "TSBackfire"],
   ["ts_neighbours", "TSNeighbours"],
   ["ts_table", "TSTable", {}],
