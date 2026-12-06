@@ -1,57 +1,46 @@
-// ============ SLIDE: advanced (the math) ============
+// (The math slide was removed in Dec 2026: the bean jar in the story has a "show the maths" toggle instead.)
+
+// ============ SLIDE: theoretical mechanism breakdown (its own canvas) ============
+// Sits after hard mode, before the synthesis argument. Reads the player's run
+// live: spotlights the active signal's cost framework if played, otherwise shows
+// a clean four-mechanism summary. Full stage, generous whitespace, no crowding.
 SLIDES.push({
-  id: "signaling_advanced",
+  id: "signaling_theory_breakdown",
   onstart: function(self){
+    if(window.SignalingState && SignalingState.injectStyles) SignalingState.injectStyles();
+    var breakdown = (window.SignalingState && SignalingState.mechanismBreakdownHTML)
+      ? SignalingState.mechanismBreakdownHTML() : "";
     self.add({
-      id:"title",
+      id:"theory",
       type:"TextBox",
-      x:80,
-      y:24,
-      width:800,
+      x:0,
+      y:0,
+      width:960,
       align:"center",
-      size:31,
-      color:"#315f7c",
-      text_id:"signaling_advanced_title"
+      text:
+        "<div class='theory-page'>" +
+          "<p class='synth-eyebrow'>the theory behind your run</p>" +
+          "<h2 class='synth-title'>How the signal did its work</h2>" +
+          breakdown +
+        "</div>"
     });
     self.add({
-      id:"left",
-      type:"TextBox",
-      x:130,
-      y:118,
-      width:700,
-      align:"center",
-      size:26,
-      text_id:"signaling_advanced_left"
-    });
-    self.add({
-      id:"right",
-      type:"TextBox",
-      x:160,
-      y:252,
-      width:640,
-      align:"center",
-      size:24,
-      color:"#7a3f18",
-      text_id:"signaling_advanced_right"
-    });
-    self.add({
-      id:"bottom",
-      type:"TextBox",
-      x:160,
-      y:350,
-      width:708,
-      align:"center",
-      size:21,
-      text_id:"signaling_advanced_bottom"
-    });
-    self.add({
-      id:"button",
+      id:"back",
       type:"Button",
-      x:306,
-      y:466,
-      size:"long",
-      text_id:"signaling_advanced_button",
-      message:"slideshow/scratch"
+      x:270,
+      y:474,
+      size:"small",
+      text:"← back",
+      message:"slideshow/previous"
+    });
+    self.add({
+      id:"forward",
+      type:"Button",
+      x:490,
+      y:474,
+      size:"small",
+      text:"the argument →",
+      message:"slideshow/next"
     });
   },
   onend: function(self){
@@ -79,30 +68,29 @@ SLIDES.push({
           "<p class='synth-eyebrow'>what this game is trying to say</p>" +
           "<h2 class='synth-title'>When compute policy becomes the signal</h2>" +
           "<div class='synth-note'>" +
-            "<p>Costly signaling is an old idea in international relations. Scholars have used it to study diplomacy, deterrence, reputation, cyber conflict, and institutions.</p>" +
-            "<p>This game moves that logic into <b>compute governance</b>. The point is simple: chips, cloud access, thresholds, and provider oversight are not just technical rules. They are <b>costly policy choices</b> that other states can read.</p>" +
-            "<p>Fearon helps explain why costly signals can become credible. Quek helps separate the different ways costs work. In this game, the U.S. sends a signal, China updates and adapts or waits, and <b>Vietnam inherits the pressure</b> while trying to keep room to move.</p>" +
+            "<p>Chips, cloud access and oversight rules are not just technical. They are <b>costly signals</b> other states read.</p>" +
+            "<p><b>Fearon:</b> a signal is believed when a bluffer could not afford it. <b>Quek:</b> costs come in different shapes.</p>" +
+            "<p>The Eagle signals, the Panda adapts or waits, and <b>the middle powers feel the pressure</b>.</p>" +
           "</div>" +
-          "<p class='synth-final'>Compute governance is not only about controlling compute. It is also about how policy changes beliefs, triggers adaptation, and reshapes <b>room to move</b>.</p>" +
+          "<p class='synth-final'>Compute policy changes beliefs, and beliefs change <b>room to move</b>.</p>" +
         "</div>"
     });
     self.add({
       id:"replay",
       type:"Button",
-      x:70,
-      y:478,
-      size:"long",
-      text:"↺ back to the game",
-      message:"slideshow/goto",
-      data:["signaling_role_choice"]
+      x:270,
+      y:474,
+      size:"small",
+      text:"← back",
+      message:"slideshow/previous"
     });
     self.add({
       id:"references",
       type:"Button",
-      x:495,
-      y:478,
-      size:"long",
-      text:"references →",
+      x:490,
+      y:474,
+      size:"small",
+      text:"credits →",
       message:"slideshow/next"
     });
   },

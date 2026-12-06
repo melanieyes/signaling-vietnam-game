@@ -6,13 +6,16 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 	<title>Signals of Compute Power</title>
-	<meta name="description" content="An interactive signaling game of U.S.-China compute governance and Vietnam's policy path.">
+	<meta name="description" content="An interactive signaling game of compute governance: two giants signal, the middle powers move.">
 
 	<link rel="icon" type="image/png" href="favicon.png">
 
 	<!-- Styles (FuturaHandwritten.ttf is loaded via @font-face inside slides.css) -->
 	<link rel="stylesheet" type="text/css" href="css/slides.css">
 	<link rel="stylesheet" type="text/css" href="css/signaling-scenarios.css?v=13">
+	<!-- pixel-art skin, loaded last so it sits over both sheets above -->
+	<link rel="stylesheet" type="text/css" href="css/pixel.css?v=11">
+	<link rel="stylesheet" type="text/css" href="css/story.css?v=6">
 
 </head>
 <body>
@@ -60,27 +63,39 @@
 	<script src="js/core/SlideSelect.js"></script>
 	<script src="js/core/Button.js"></script>
 	<script src="js/core/TextBox.js"></script>
-	<script src="js/core/Background.js"></script>
+	<script src="js/core/Background.js?v=3"></script>
 	<script src="js/core/SignalViz.js"></script>
+	<script src="js/core/Critters.js?v=3"></script>
 
 	<!-- Simulations / scenes -->
 	<script src="js/sims/SignalingWorld.js?v=2"></script>
-	<script src="js/sims/SignalingScenario.js?v=5"></script>
+	<script src="js/sims/SignalingScenario.js?v=7"></script>
 	<script src="js/sims/Signaling.js"></script>
 
-	<!-- Slides: one file per section (Nicky Case style), loaded in order.
-	     Each file pushes its slide(s) onto SLIDES and registers its own copy. -->
-	<script src="js/slides/0_Slides_Intro.js"></script>
-	<script src="js/slides/1_Slides_Model.js"></script>
-	<script src="js/slides/2_Slides_Typology.js"></script>
-	<script src="js/slides/3_Slides_Roles.js"></script>
-	<script src="js/slides/4_Slides_Ending.js"></script>
-	<script src="js/slides/5_Slides_Vietnam.js"></script>
-	<script src="js/slides/6_Slides_Advanced.js?v=8"></script>
-	<script src="js/slides/7_Slides_Credits.js?v=3"></script>
+	<!-- 3-level game: SignalingState (engine) must load before the Level components -->
+	<script src="js/sims/SignalingState.js?v=5"></script>
+	<script src="js/sims/Level1CoreSignal.js?v=2"></script>
+	<script src="js/sims/Level2DownstreamShock.js?v=3"></script>
+	<script src="js/sims/Level3SurvivalSandbox.js?v=5"></script>
+
+	<!-- The main game: Trust-style short screens with a chip economy -->
+	<script src="js/sims/TrustTable.js?v=3"></script>
+	<script src="js/sims/TrustStory.js?v=3"></script>
+
+	<!-- Slides, in order:
+	     1. the story (15 short screens, the main game)
+	     2. the theory, the argument
+	     3. credits
+	     4. bonus: hard mode, the old 3-level sandbox (signal, shockwave, the table)
+	     Retired from the flow (files kept): 0_Slides_Intro, 1_Slides_Model,
+	     2_Slides_Typology, 3_Slides_Roles, 4_Slides_Ending, 5_Slides_Vietnam. -->
+	<script src="js/slides/9_Slides_Story.js?v=1"></script>
+	<script src="js/slides/6_Slides_Advanced.js?v=15"></script>
+	<script src="js/slides/7_Slides_Credits.js?v=6"></script>
+	<script src="js/slides/8_Slides_Game.js?v=3"></script>
 
 	<!-- Bootstrap (must run last, builds the slideshow from SLIDES) -->
-	<script src="js/main.js"></script>
+	<script src="js/main.js?v=2"></script>
 
 </body>
 </html>

@@ -1,126 +1,132 @@
 /*
-  Background.js - drifting-triangle particle field (the explorabl.es / Nicky Case look).
-  Not 3D: a 2D <canvas> of floating, slowly-rotating triangles with faint
-  "constellation" lines between nearby ones. Parallax-ish drift reads as depth.
+  Background.js: a pixel-art sky behind the whole game.
 
-  main.js calls Background.mount(hostElement) once; it sits behind the slideshow
-  (transparent canvas), so it shows through the text slides and in the margins
-  around the 960x540 stage. pointer-events:none, so it never blocks clicks.
+  Painted at 1/4 resolution on a <canvas> and scaled up with nearest-neighbour,
+  so every cloud and hill is made of fat square pixels. Banded pale sky, a few
+  drifting clouds, a row of distant hills and rice-terrace stripes along the
+  bottom. Pale enough that dark text stays readable over it.
 
-  Tweak the CONFIG block to taste (count, colour, speed, dark vs light).
+  Performance: the sky and the hills never move, so they are painted once into
+  offscreen canvases; a tick only copies those and paints the clouds. Clouds
+  drift about a pixel a second, so the canvas is repainted only when one of
+  them has moved a whole art pixel (checked 4x a second, never in a hidden
+  tab). The canvas sits on its own compositor layer, so repainting the sky
+  never forces the (scaled-up) stage to repaint.
+
+  main.js calls Background.mount(hostElement) once; the canvas sits behind the
+  slideshow with pointer-events:none, so it never blocks a click.
 */
 
 var Background = (function(){
 
-  // ---- CONFIG ----
-  var COUNT     = 46;                       // number of triangles
-  var TRI       = "rgba(120,130,150,0.40)"; // triangle stroke (light/grey on white)
-  var LINK      = "rgba(120,130,150,0.16)"; // connecting line colour
-  var LINK_DIST = 132;                      // px: link triangles closer than this
-  var SPEED     = 0.28;                      // max drift px/frame
-  var SIZE      = [5, 14];                   // triangle radius range
-  // For a DARK look like the screenshot: set TRI/LINK to "rgba(255,255,255,0.5)"
-  // and give #main a dark background in CSS.
+  var PX = 4;                 // one art pixel = 4 screen pixels
+  var SKY = ["#bfe6f7", "#c9ebf9", "#d3effa", "#ddf3fb", "#e6f6fc", "#eef9fd"];
+  var CLOUD = "#ffffff", CLOUD_SHADE = "#dcebf5";
+  var HILL_FAR = "#b9dca0", HILL_NEAR = "#9ccc7c", TERRACE = ["#8cc06c", "#a6d488", "#7fb35f"];
 
   var canvas, ctx, raf = null, host = null;
-  var parts = [], W = 0, H = 0;
+  var W = 0, H = 0, clouds = [], last = 0;
+  var skyLayer = null, groundLayer = null, lastKey = "";
 
   function rand(a, b){ return a + Math.random() * (b - a); }
 
-  function make(){
-    return {
-      x: rand(0, W), y: rand(0, H),
-      vx: rand(-SPEED, SPEED), vy: rand(-SPEED, SPEED),
-      r: rand(SIZE[0], SIZE[1]),
-      a: rand(0, Math.PI * 2), va: rand(-0.012, 0.012)
-    };
+  function makeCloud(x){
+    return { x: x != null ? x : rand(-40, W), y: rand(4, H * 0.45), w: Math.round(rand(14, 30)), speed: rand(0.04, 0.12) };
   }
 
   function resize(){
     if(!host || !canvas) return;
-    W = host.clientWidth || window.innerWidth;
-    H = host.clientHeight || window.innerHeight;
-    canvas.width = W;
-    canvas.height = H;
+    W = Math.ceil((host.clientWidth || window.innerWidth) / PX);
+    H = Math.ceil((host.clientHeight || window.innerHeight) / PX);
+    canvas.width = W; canvas.height = H;
+    ctx.imageSmoothingEnabled = false;
+    if(!clouds.length){ for(var i = 0; i < Math.max(4, Math.round(W / 45)); i++) clouds.push(makeCloud()); }
+    skyLayer = null; lastKey = "";
+    draw();
   }
 
-  function drawTriangle(p){
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.a);
-    ctx.beginPath();
-    for(var i = 0; i < 3; i++){
-      var ang = (Math.PI * 2 / 3) * i - Math.PI / 2;
-      var x = Math.cos(ang) * p.r;
-      var y = Math.sin(ang) * p.r;
-      if(i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.strokeStyle = TRI;
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    ctx.restore();
+  function rect(c, x, y, w, h, col){ c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+
+  function drawCloud(c, cl){
+    var x = Math.round(cl.x), y = Math.round(cl.y), w = cl.w;
+    rect(c, x, y + 3, w, 4, CLOUD);
+    rect(c, x + 3, y + 1, w * 0.45, 3, CLOUD);
+    rect(c, x + w * 0.45, y, w * 0.35, 4, CLOUD);
+    rect(c, x + 1, y + 7, w - 2, 1, CLOUD_SHADE);
   }
 
-  function frame(){
-    ctx.clearRect(0, 0, W, H);
-
-    // constellation links
-    for(var i = 0; i < parts.length; i++){
-      for(var j = i + 1; j < parts.length; j++){
-        var dx = parts[i].x - parts[j].x;
-        var dy = parts[i].y - parts[j].y;
-        var d = Math.sqrt(dx * dx + dy * dy);
-        if(d < LINK_DIST){
-          ctx.beginPath();
-          ctx.moveTo(parts[i].x, parts[i].y);
-          ctx.lineTo(parts[j].x, parts[j].y);
-          ctx.strokeStyle = LINK;
-          ctx.lineWidth = 1;
-          ctx.globalAlpha = 1 - (d / LINK_DIST);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-      }
+  function hills(c, base, amp, period, phase, col){
+    c.fillStyle = col;
+    for(var x = 0; x < W; x++){
+      var h = Math.round(amp * (0.5 + 0.5 * Math.sin((x + phase) / period)) + amp * 0.35 * Math.sin((x + phase) / (period * 0.37)));
+      c.fillRect(x, base - h, 1, H - base + h);
     }
+  }
 
-    // move + draw triangles (wrap at edges)
-    for(var k = 0; k < parts.length; k++){
-      var p = parts[k];
-      p.x += p.vx; p.y += p.vy; p.a += p.va;
-      if(p.x < -24) p.x = W + 24;
-      if(p.x > W + 24) p.x = -24;
-      if(p.y < -24) p.y = H + 24;
-      if(p.y > H + 24) p.y = -24;
-      drawTriangle(p);
-    }
+  function layer(){
+    var l = document.createElement("canvas");
+    l.width = W; l.height = H;
+    return l;
+  }
 
+  // the parts that never move, painted once per size
+  function paintLayers(){
+    skyLayer = layer();
+    var s = skyLayer.getContext("2d");
+    var band = Math.ceil(H / SKY.length);
+    for(var i = 0; i < SKY.length; i++) rect(s, 0, i * band, W, band, SKY[i]);
+    rect(s, W - 26, 8, 8, 8, "#fff4b8"); rect(s, W - 27, 9, 10, 6, "#fff4b8"); rect(s, W - 25, 7, 6, 10, "#fff4b8");
+    // hills sit in front of the clouds, so they get their own transparent layer
+    groundLayer = layer();
+    var g = groundLayer.getContext("2d");
+    var ground = H - 9;
+    hills(g, ground - 2, 6, 23, 0, HILL_FAR);
+    hills(g, ground + 2, 4, 15, 40, HILL_NEAR);
+    for(var t = 0; t < 3; t++) rect(g, 0, ground + 3 + t * 2, W, 2, TERRACE[t]);
+  }
+
+  function draw(){
+    if(!ctx || !W || !H) return;
+    if(!skyLayer) paintLayers();
+    ctx.drawImage(skyLayer, 0, 0);
+    for(var k = 0; k < clouds.length; k++) drawCloud(ctx, clouds[k]);
+    ctx.drawImage(groundLayer, 0, 0);
+  }
+
+  function frame(ts){
     raf = requestAnimationFrame(frame);
+    if(document.hidden) return;
+    if(last && ts - last < 250) return;
+    var steps = last ? Math.min(20, (ts - last) / 50) : 1;   // speeds were tuned for 20 ticks a second
+    last = ts;
+    var key = "";
+    for(var i = 0; i < clouds.length; i++){
+      clouds[i].x += clouds[i].speed * steps;
+      if(clouds[i].x > W + 4) clouds[i] = makeCloud(-clouds[i].w - 4);
+      key += Math.round(clouds[i].x) + ",";
+    }
+    if(key !== lastKey){ lastKey = key; draw(); }
   }
 
   return {
     mount: function(hostEl){
       host = hostEl || document.body;
       canvas = document.createElement("canvas");
-      canvas.className = "bg-particles";
-      canvas.style.position = "absolute";
-      canvas.style.left = "0";
-      canvas.style.top = "0";
-      canvas.style.width = "100%";
-      canvas.style.height = "100%";
-      canvas.style.zIndex = "0";
-      canvas.style.pointerEvents = "none";
-
+      canvas.className = "bg-pixel-sky";
+      var s = canvas.style;
+      s.position = "absolute"; s.left = "0"; s.top = "0";
+      s.width = "100%"; s.height = "100%"; s.zIndex = "0";
+      s.pointerEvents = "none"; s.imageRendering = "pixelated";
+      s.willChange = "transform";   // own compositor layer
       if(getComputedStyle(host).position === "static") host.style.position = "relative";
       host.insertBefore(canvas, host.firstChild);
-
       ctx = canvas.getContext("2d");
       resize();
-      parts = [];
-      for(var i = 0; i < COUNT; i++) parts.push(make());
       window.addEventListener("resize", resize);
-      if(!raf) frame();
+      if(!raf){
+        // respect reduced motion: paint once, no drifting
+        if(!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) raf = requestAnimationFrame(frame);
+      }
     },
     unmount: function(){
       if(raf) cancelAnimationFrame(raf);

@@ -27,7 +27,7 @@
   // The internal coordinate system is untouched - we only CSS-transform the
   // stage, so every slide benefits and click/hit areas scale with it. #main is
   // already height:calc(100% - 60px), so the footer space is reserved for us.
-  var MAX_STAGE_SCALE = 1.12;   // never magnify past this on large screens
+  var MAX_STAGE_SCALE = 2.2;    // fill big screens: the game is the whole window
   function fitStage(){
     var main = document.getElementById("main");
     var stage = document.getElementById("slideshow");
@@ -39,7 +39,7 @@
   }
 
   function start(){
-    fetch("words.html?v=4")
+    fetch("words.html?v=5")
       .then(function(r){ if(!r.ok) throw new Error("words.html " + r.status); return r.text(); })
       .then(function(html){ Words.load(html); boot(); })
       .catch(function(err){

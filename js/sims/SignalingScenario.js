@@ -1396,25 +1396,26 @@ function SignalingGovernanceEnding(config){
   var takeaways = [
     {
       title: "More than technical rules", symbol: "1",
-      inRun: "Your compute policy did more than set a rule. It told China how serious the U.S. was.",
+      inRun: "Your Eagle signal did more than set a rule. It told the Panda how serious the Eagle was.",
       why: "Compute governance also communicates resolve, risk, and commitment, not only technical limits."
     },
     {
       title: "Policies are signals", symbol: "2",
-      inRun: "China read your move as information about U.S. resolve, then updated its belief.",
-      why: "Export controls, thresholds, and provider oversight change what others believe, not just what they can do."
+      inRun: "The Panda read your move as information about the Eagle's resolve, then updated its belief.",
+      why: "Export controls, licence rules, and verification change what others believe, not just what they can do."
     },
     {
       title: "Credibility can bite back", symbol: "3",
-      inRun: "China interpreted the signal as durable enough that waiting became risky.",
+      inRun: "The more the Panda believed the Eagle, the more reason it had to build its own chips instead of waiting.",
       why: "A credible policy can accelerate substitution rather than deter it."
     },
     {
-      title: "Vietnam keeps room to move", symbol: "4",
-      inRun: "Vietnam could not choose the U.S. signal or China's response. It inherited the shock, then looked for room to maneuver.",
-      why: "Flexible commitment is not neutrality. It means staying credible while avoiding lock-in to one supplier, one standard, or one model ecosystem."
+      title: "Middle powers signal too", symbol: "4",
+      inRun: "At the table, your neighbours' moves changed what your own moves were worth.",
+      why: "Hedging is cheap while others hedge and costly when they line up. Walking back a public pledge costs you. And being checkable is what the Eagle rewards most."
     }
   ];
+
 
   function el(tag, className, text){
     var node = document.createElement(tag);
@@ -1443,11 +1444,16 @@ function SignalingGovernanceEnding(config){
     return response === "A" ? "adapted" : (response === "W" ? "waited" : "responded");
   }
 
-  // one-line summary of the player's previous run, for the debrief strip
+  // one-line summary of the player's previous run, for the debrief strip.
+  // Prefer the new game's mechanism analysis; fall back to the legacy run, then generic.
   function runSummary(){
+    if(window.SignalingState && SignalingState.vietnamDebrief){
+      var d = SignalingState.vietnamDebrief();
+      if(d) return d.mechanism.kicker;
+    }
     var last = window.signalingLastState;
     if(last && last.signal){
-      return "In your run: China " + responseName(last.chinaResponse) + " after " + signalName(last.signal) + ".";
+      return "In your run: the Panda " + responseName(last.chinaResponse) + " after " + signalName(last.signal) + ".";
     }
     return "Play a round first, then this debrief reads through your own outcome.";
   }
@@ -1455,6 +1461,12 @@ function SignalingGovernanceEnding(config){
   self.render = function(){
     self.dom.innerHTML = "";
     var t = takeaways[self.selected];
+    var gs = window.signalingGameState, L3 = gs && gs.level3;
+    if(self.selected === 3 && L3 && L3.match && window.SignalingState){
+      var R = SignalingState.ROSTER[L3.match.best.country];
+      t = { title: t.title, symbol: t.symbol, why: t.why,
+        inRun: "At the table you played like " + R.postcard.country + " (" + R.strategy + "). Your neighbours' moves changed what your own moves were worth." };
+    }
     var page = el("div", "ending-page");
 
     // ---- top: eyebrow, title, debrief subtitle, run-summary strip ----
@@ -1465,7 +1477,7 @@ function SignalingGovernanceEnding(config){
     title.appendChild(el("p", "ending-sub", "The round is over. Read each lesson through what just happened in your game."));
     header.appendChild(title);
     var actions = el("div", "ending-actions");
-    actions.appendChild(button("ending-back", "roles", function(){ publish("slideshow/goto", ["signaling_role_choice"]); }));
+    actions.appendChild(button("ending-back", "play", function(){ publish("slideshow/goto", ["signaling_level1"]); }));
     actions.appendChild(button("ending-next", "next →", function(){ publish("slideshow/next"); }));
     header.appendChild(actions);
     page.appendChild(header);
@@ -1538,8 +1550,8 @@ function SignalingTypology(config){
   self.dom.style.width = (config.width || 960) + "px";
   self.dom.style.height = (config.height || 540) + "px";
 
-  var COLS = ["Non-contingent cost", "Contingent cost"];
-  var ROWS = ["Ex ante", "Ex post"];
+  var COLS = ["Paid no matter what", "Paid only if you back down"];
+  var ROWS = ["Pay now", "Pay later"];
   // order: ex ante / non-contingent, ex ante / contingent, ex post / non-contingent, ex post / contingent
   var cards = [
     { title: "Sunk costs",        desc: "Paid upfront and not recovered, whatever the receiver does." },
@@ -1549,9 +1561,10 @@ function SignalingTypology(config){
   ];
   // how the next slide's three moves map onto these cost types
   var mappings = [
-    { move: "Big upfront sacrifice", tags: ["sunk", "tied-hands"] },
-    { move: "Cheap public promise",  tags: ["weak tied-hands"] },
-    { move: "Repeated enforcement",  tags: ["installment", "reducible"] }
+    { move: "Costly Move",    tags: ["installment", "tied-hands"] },
+    { move: "Cheap Promise",  tags: ["weak tied-hands"] },
+    { move: "Slow Burn",      tags: ["installment (with an exit)"] },
+    { move: "Verify & Track", tags: ["installment"] }
   ];
 
   function el(tag, className, text){
@@ -1592,7 +1605,7 @@ function SignalingTypology(config){
 
     var head = el("div", "ty-head");
     head.appendChild(el("h2", "ty-title", "Why some signals are harder to fake"));
-    head.appendChild(el("p", "ty-sub", "China cannot see resolve directly. It sees what the U.S. is willing to pay."));
+    head.appendChild(el("p", "ty-sub", "The Panda can't see resolve directly. It sees what the Eagle is willing to pay."));
     page.appendChild(head);
 
     var matrix = el("div", "ty-matrix");
@@ -1647,11 +1660,11 @@ function SignalingActors(config){
   self.dom.style.height = (config.height || 540) + "px";
 
   var actors = [
-    { name: "U.S.",    role: "The sender",             copy: "Knows its resolve, chooses a visible compute signal, and bears the cost of sending it." },
-    { name: "China",   role: "The receiver",           copy: "Cannot observe U.S. resolve directly. It reads the signal, updates μ(H|s), then adapts or waits." },
-    { name: "Vietnam", role: "The downstream audience", copy: "Does not choose the U.S. signal or China's response. It inherits the shock and looks for room to maneuver." }
+    { kind: "eagle",   name: "the Eagle",  role: "The sender",   copy: "Knows how serious it is. Picks a visible compute signal, and pays what it costs to send." },
+    { kind: "panda",   name: "the Panda",  role: "The receiver", copy: "Can't see the Eagle's resolve. Reads the signal, updates its belief, then adapts or waits." },
+    { kind: "camel", name: "the Middle Powers", role: "Players downstream", copy: "Six of them. They don't pick the signal, but they feel the shock, and their own moves send signals too." }
   ];
-  var flow = ["U.S. sends signal", "China updates", "Vietnam keeps room to move"];
+  var flow = ["Eagle sends signal", "Panda updates", "Middle powers move"];
 
   function el(tag, className, text){
     var node = document.createElement(tag);
@@ -1671,13 +1684,14 @@ function SignalingActors(config){
     var page = el("div", "ac-page");
 
     var head = el("div", "ac-head");
-    head.appendChild(el("h2", "ac-title", "Three actors, one compute game"));
-    head.appendChild(el("p", "ac-sub", "Compute controls target China, but their effects travel through chips, cloud access, and standards."));
+    head.appendChild(el("h2", "ac-title", "Meet the cast"));
+    head.appendChild(el("p", "ac-sub", "The Eagle's chip controls aim at the Panda, but the shock travels through chips, clouds and standards to everyone else."));
     page.appendChild(head);
 
     var cards = el("div", "ac-cards");
     for(var i = 0; i < actors.length; i++){
       var c = el("div", "ac-card");
+      if(window.Critters) c.appendChild(Critters.make(actors[i].kind, { size: 56 }));
       c.appendChild(el("p", "ac-card-name", actors[i].name));
       c.appendChild(el("p", "ac-card-role", actors[i].role));
       c.appendChild(el("p", "ac-card-copy", actors[i].copy));
@@ -1694,7 +1708,7 @@ function SignalingActors(config){
 
     var twist = el("div", "ac-twist");
     twist.appendChild(el("p", "ac-twist-main", "The twist: credibility ≠ control."));
-    twist.appendChild(el("p", "ac-twist-sub", "A signal can be credible to China while narrowing Vietnam's options."));
+    twist.appendChild(el("p", "ac-twist-sub", "A signal can convince the Panda and still shrink everyone else's room to move."));
     page.appendChild(twist);
 
     var cta = el("div", "ac-cta-row");
@@ -1718,6 +1732,7 @@ function SignalingVietnam(config){
   self.id = config.id || "signaling_vietnam";
   self.scene = config.scene || 1;          // 1 observe · 2 build · 3 consequence
   self.warn = false;                        // transient "max 2 / pick one" hint
+  self._typers = [];                        // typewriter interval ids, cleared on re-render / remove
 
   self.dom = document.createElement("div");
   self.dom.className = "object signaling_vietnam signaling_vietnam_s" + self.scene;
@@ -1909,11 +1924,20 @@ function SignalingVietnam(config){
   }
   // highlighted event line: ties the run above to the spillover below
   function runEventLine(run){
-    if(!run || !run.signalReal) return "Play a U.S.-China round first, then Vietnam inherits the spillover here.";
-    var sig = run.signalReal;
-    if(run.response === "A") return "In your run: " + sig + " made China adapt. Vietnam now faces the spillover.";
-    if(run.response === "W") return "In your run: " + sig + " left China waiting. Vietnam still inherits the pressure.";
-    return "In your run: " + sig + " went out. Vietnam now faces the spillover.";
+    if(run && run.signalReal){
+      var sig = run.signalReal;
+      if(run.response === "A") return "In your run: " + sig + " made China adapt. Vietnam now faces the spillover.";
+      if(run.response === "W") return "In your run: " + sig + " left China waiting. Vietnam still inherits the pressure.";
+      return "In your run: " + sig + " went out. Vietnam now faces the spillover.";
+    }
+    // No legacy run: read the new 3-level game's signal directly.
+    var gs = window.signalingGameState;
+    if(gs && gs.level1 && gs.level1.signal){
+      var labels = { costly: "A Costly Move", cheap: "A Cheap Promise", slow: "A Slow Burn" };
+      var reactions = { costly: "made China race to self-reliance", cheap: "let China slip through the loophole", slow: "left China hedging" };
+      return "In your run: " + labels[gs.level1.signal] + " " + reactions[gs.level1.signal] + ". Vietnam now inherits the spillover.";
+    }
+    return "Play a U.S.-China round first, then Vietnam inherits the spillover here.";
   }
 
   function renderObserve(){
@@ -1921,10 +1945,18 @@ function SignalingVietnam(config){
       "A middle power cannot choose the great-power signal. It can choose how much room to preserve.", null);
 
     var run = window.SignalingWorld && SignalingWorld.state.lastRun;
+    var gs = window.signalingGameState;
+    var played = gs && gs.level1 && gs.level1.signal;
+    var sigLabels = { costly: "Costly Move", cheap: "Cheap Promise", slow: "Slow Burn" };
+    var respLabels = { costly: "Adapts", cheap: "Exploits", slow: "Hedges" };
+    var sigText = run && run.signalReal ? run.signalReal
+      : (played ? sigLabels[gs.level1.signal] : "play a round first");
+    var respText = run ? (run.response === "A" ? "Adapts" : (run.response === "W" ? "Waits" : "not yet"))
+      : (played ? respLabels[gs.level1.signal] : "not yet");
     var strip = el("div", "vo-observed");
-    strip.appendChild(obItem("U.S. signal", run && run.signalReal ? run.signalReal : "play a round first"));
+    strip.appendChild(obItem("U.S. signal", sigText));
     strip.appendChild(el("div", "vo-arrow", "→"));
-    strip.appendChild(obItem("China's response", run ? (run.response === "A" ? "Adapts" : (run.response === "W" ? "Waits" : "not yet")) : "not yet"));
+    strip.appendChild(obItem("China's response", respText));
     inner.appendChild(strip);
 
     inner.appendChild(el("p", "vo-runline vo-event", runEventLine(run)));
@@ -2098,6 +2130,25 @@ function SignalingVietnam(config){
 
     inner.appendChild(grid);
 
+    // E2. mechanism-driven analysis from the ACTUAL game (skipped if not played,
+    // so direct nav-dot access keeps the static thesis below as the fallback).
+    var dbf = window.SignalingState && SignalingState.vietnamDebrief && SignalingState.vietnamDebrief();
+    if(dbf){
+      var mech = el("div", "vc-mechanism");
+      if(dbf.verdict){
+        mech.appendChild(el("p", "vc-verdict vc-verdict-" + dbf.verdict.kind, "Your verdict as Vietnam: " + dbf.verdict.title));
+        var vtext = el("p", "vc-verdict-text");
+        mech.appendChild(vtext);
+        self._typers.push(SignalingState.typeInto(vtext, dbf.verdict.text, 12));
+      }
+      mech.appendChild(el("p", "vh-zone-label", "The costly-signaling mechanism behind your world"));
+      mech.appendChild(el("p", "vc-mechanism-title", dbf.mechanism.title));
+      var mtext = el("p", "vc-mechanism-text");
+      mech.appendChild(mtext);
+      self._typers.push(SignalingState.typeInto(mtext, dbf.mechanism.text, 10));
+      inner.appendChild(mech);
+    }
+
     // E. the thesis, lead sentence emphasised so it reads as the ending line
     var thesis = el("p", "vc-thesis");
     thesis.appendChild(el("b", "", "Flexible commitment is not neutrality. "));
@@ -2105,14 +2156,20 @@ function SignalingVietnam(config){
     inner.appendChild(thesis);
   }
 
+  function clearTypers(){
+    for(var i = 0; i < self._typers.length; i++){ clearInterval(self._typers[i]); }
+    self._typers = [];
+  }
+
   self.render = function(){
+    clearTypers();
     if(self.scene === 2){ renderBuild(); }
     else if(self.scene === 3){ renderConsequence(); }
     else { renderObserve(); }
   };
 
   self.add = function(){ _add(self); };
-  self.remove = function(){ _remove(self); };
+  self.remove = function(){ clearTypers(); _remove(self); };
 
   self.render();
 }

@@ -146,7 +146,11 @@ window.Sound = (function(){
     [".role-card",            "coin_insert",   0.55],  // pick a role = insert a coin
     [".signal-choice-card",   "coin_insert",   0.55],  // pick a signal
     [".ending-tile",          "button3",       0.45],  // flip a takeaway
-    [".vh-lever",             "thump",         0.45]    // pull a Vietnam lever
+    [".vh-lever",             "thump",         0.45],   // pull a Vietnam lever
+    [".sg-card",              "coin_insert",   0.5],    // pick a signal / strategy card
+    [".sg-node",              "coin_insert",   0.55],   // open a middle-power dossier
+    [".sg-link",              "squeak",        0.35],   // show / hide the math
+    [".sg-btn",               "thump",         0.45]    // a primary game button
   ];
 
   function matches(node, selector){
