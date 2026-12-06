@@ -206,7 +206,7 @@
       var choices = h("div", "ts-choices");
       var self = this;
       choices.appendChild(button("<b>Build your own</b><span>costs 3 chips now</span>", "ts-choice", function(){ self.pick("build"); }));
-      choices.appendChild(button("<b>Keep buying</b><span>+2 chips, if it's a bluff</span>", "ts-choice", function(){ self.pick("buy"); }));
+      choices.appendChild(button("<b>Keep buying</b><span>+2 if it's a bluff, −5 if it's real</span>", "ts-choice", function(){ self.pick("buy"); }));
       this.body.appendChild(this.choices = choices);
       this.say("The Eagle sells the tools that make chips. It says it will cut you off. What do you do?");
     }
@@ -227,7 +227,7 @@
       var self = this;
       this.later(function(){
         self.choices.innerHTML = "";
-        self.choices.appendChild(h("div", "ts-lesson", "Talk is free, so a bluffer can say it too. <b>Words alone tell you nothing.</b>"));
+        self.choices.appendChild(h("div", "ts-lesson", "Talk is free, so a bluffer can say it too. <b>Words alone can't prove a threat.</b>"));
         self.next("meet five more Eagles →");
       }, 1400);
     }
@@ -330,7 +330,7 @@
         self.choices.innerHTML = "";
         self.say("You read <b>" + self.right + " of 5</b>. Notice: the serious ones all <b>paid something a bluffer wouldn't</b>.");
         self.next("who were they? →");
-      }, 2300);
+      }, 3400);
     }
   };
 
@@ -341,7 +341,7 @@
     { key: "words",   name: "The Blowhard",  line: "Talks big. Pays nothing.",                         term: "cheap talk" },
     { key: "furnace", name: "The Iron Eagle", line: "Pays up front. The chips are gone either way.",    term: "sunk cost" },
     { key: "pledge",  name: "The Oath-Taker", line: "Pays nothing today. Pays a lot if it backs down.", term: "tied hands" },
-    { key: "meter",   name: "The Slow Payer", line: "Pays a little, every month, for as long as it means it.", term: "installment cost" },
+    { key: "meter",   name: "The Slow Payer", line: "Pays a little every month. Chips paid never come back.", term: "installment cost" },
     { key: "jar",     name: "The War Chest",  line: "Pays now. Gets it back only if it follows through.", term: "reducible cost" }
   ];
   window.TSMeet = class TSMeet extends Scene {
@@ -438,8 +438,8 @@
       var n = Object.keys(this.tried).length;
       if(k === "words") this.say("Everyone talks, so no bean falls out. The Panda is <b>exactly as unsure as before</b>.");
       else if(k === "jar") this.say("A serious Eagle gets its chips back. A bluffer just loses them. So <b>even a small chest</b> scares the bluffers out.");
-      else this.say("Bluffers won't pay this, so they fall out. What's left is mostly serious. <b>That's what a costly signal does.</b>");
-      if(n >= 2 && !this.nav.firstChild) this.next("now you're the Eagle →");
+      else this.say("Most bluffers won't pay this, so most fall out (and not every serious Eagle sends it either). What's left is mostly serious. <b>That's what a costly signal does.</b>" + (n < 2 ? " Try another signal." : ""));
+      if(n >= 1 && !this.nav.firstChild) this.next("now you're the Eagle →");
     }
   };
 
@@ -458,7 +458,7 @@
       er.appendChild(this.pile = pile(10));
       left.appendChild(er);
       var right = h("div", "ts-side row");
-      right.appendChild(this.pbub = bubble("“I'll back down only if you burn <b>" + this.bar + "</b> chips or more.”", "point-right"));
+      right.appendChild(this.pbub = bubble("“I'll give in only if you burn <b>" + this.bar + "</b> chips or more.”", "point-right"));
       right.appendChild(this.panda = crit("panda", "neutral", 88, "the Panda"));
       row.appendChild(left); row.appendChild(right);
       this.body.appendChild(row);
@@ -499,7 +499,7 @@
         if(believed){ mood(self.panda, "worried"); setPile(self.pile, 10 + net); fly(self, self.panda, self.pile, self.prize); sfx("coin_get"); }
         else { mood(self.panda, "happy"); sfx("bonk", .4); }
         var best = self.type === "bluff" ? "Best for a bluffer: burn <b>0</b>. Faking it costs more than it wins." : "Best when serious: burn exactly <b>" + self.bar + "</b>.";
-        self.say((believed ? "The Panda backed down. " : "The Panda didn't buy it. ") + "You end with <b>" + signed(net) + "</b>. " + best);
+        self.say((believed ? "The Panda gave in. " : "The Panda didn't buy it. ") + "Net: <b>" + signed(net) + "</b> (now " + plural(10 + net, "chip") + "). " + best);
         if(self.type === "bluff") self.ctrl.appendChild(button("flip again →", "", function(){ self.play("serious"); }));
         else self.summary();
       }, 600);
@@ -513,7 +513,7 @@
       this.ctrl.appendChild(t);
       this.ctrl.appendChild(button("what if the Panda asked for just 3?", "ghost", function(){
         self.ctrl.innerHTML = "";
-        self.pbub.innerHTML = "“OK, burn <b>3</b> or more.”";
+        self.pbub.innerHTML = "“OK, I'll give in for <b>3</b>.”";
         var t2 = h("div", "ts-mini");
         t2.innerHTML = "<div><b>Bluffer</b>: burn 3, win 6 = <b>+3</b>. Worth it now!</div><div><b>Serious</b>: burn 3, win 10 = <b>+7</b>.</div>";
         self.ctrl.appendChild(t2);
@@ -557,7 +557,7 @@
       (which === "burn" ? this.optA : this.optB).classList.add("is-picked");
       var net = which === "burn" ? 3 : 10;
       setPile(this.pile, 10 + net); floatText(this, this.pile, net); sfx("coin_get");
-      this.say("The Panda backed down. " + (which === "burn"
+      this.say("The Panda gave in. " + (which === "burn"
         ? "You won 10 but burned 7: <b>+3</b>. Swearing would have given you <b>+10</b>: same message, no bill."
         : "You paid nothing: <b>+10</b>. Burning would have left you with just <b>+3</b>. Same message, smaller bill."));
       this.ctrl.appendChild(button("but what if the Panda doesn't back down?", "ghost", function(){ self.twist(); }));
@@ -568,7 +568,7 @@
       mood(this.eagle, "worried");
       var t = h("table", "ts-table2");
       t.innerHTML =
-        "<tr><th></th><th>Panda backs down</th><th>Panda refuses</th></tr>" +
+        "<tr><th></th><th>Panda gives in</th><th>Panda refuses</th></tr>" +
         "<tr><th>Burn</th><td>+3</td><td>−7, but you're <b>free</b> to walk away</td></tr>" +
         "<tr><th>Swear</th><td>+10</td><td><b>trapped</b>: carry out the cut-off, or lose 7</td></tr>";
       this.ctrl.appendChild(t);
@@ -683,10 +683,14 @@
     summary(){
       this.opts.style.display = "none";
       this.ctrl.innerHTML = "";
-      function best(sig, type){ return Math.min(billCost(sig, type, "carry"), billCost(sig, type, "walk")); }
+      // each type's cheaper reply, so the table says which move it is
+      function best(sig, type){
+        var c = billCost(sig, type, "carry"), w = billCost(sig, type, "walk");
+        return c <= w ? c + " <small>(carries it out)</small>" : w + " <small>(backs down)</small>";
+      }
       var t = h("table", "ts-table2");
       t.innerHTML =
-        "<tr><th></th><th>when it bills you</th><th>serious pays</th><th>bluffer pays</th></tr>" +
+        "<tr><th></th><th>when it bills you</th><th>serious pays, at best</th><th>bluffer pays, at best</th></tr>" +
         "<tr><th>Burn</th><td>before, whatever happens</td><td>" + best("burn", "serious") + "</td><td>" + best("burn", "bluff") + "</td></tr>" +
         "<tr><th>Swear</th><td>after, only if you back down</td><td>" + best("swear", "serious") + "</td><td>" + best("swear", "bluff") + "</td></tr>" +
         "<tr><th>War chest</th><td>before, refunded if you follow through</td><td>" + best("chest", "serious") + "</td><td>" + best("chest", "bluff") + "</td></tr>";
@@ -877,7 +881,7 @@
   // 10 + 11. THE TABLE (config.flashlight: the verify chapter)
   // ========================================================================
   var SIG_HINT = {
-    words: "The Eagle <b>just talks</b>.",
+    words: "The Eagle <b>just talks</b>. Serious Eagles usually pay for something louder, so talk alone is a bad sign.",
     pledge: "The Eagle <b>swears on TV</b>.",
     furnace: "The Eagle <b>burns its own chips</b>."
   };
@@ -933,10 +937,10 @@
       this.body.appendChild(this.hand);
       var keys = flash ? ["E", "H", "O", "V"] : ["E", "H", "O"];
       var hint = {
-        E: "split the Eagle's 10 (0 if it bluffs), −1",
-        H: "+2, always",
-        O: flash ? "split the Panda's 8; −10 if caught" : "split the Panda's 8; −10 if it's serious",
-        V: "+3, always"
+        E: "serious: a share of 15 · bluff: −1",
+        H: "+2, whatever happens",
+        O: flash ? "a share of 8 · caught: −10" : "bluff: a share of 8 · serious: −10",
+        V: "serious: a share of 15 · bluff: +1"
       };
       keys.forEach(function(k){
         var c = TrustTable.CHOICES[k];
@@ -944,7 +948,20 @@
         self.hand.appendChild(b);
       });
 
-      if(flash) this.intro(); else this.deal();
+      if(flash) this.intro(); else this.meet();
+    }
+    // the first table: say who you are before the first card
+    meet(){
+      var self = this;
+      var o = h("div", "ts-overlay");
+      var card = h("div", "ts-overlay-card");
+      card.appendChild(crit("bamboo", "happy", 72, "you"));
+      card.appendChild(h("p", "", "This time you're not a giant. You're <b>the Bamboo</b>: a small neighbour that needs chips from the Eagle <i>and</i> trade with the Panda."));
+      card.appendChild(h("p", "", "You don't send signals. You <b>read</b> them, then pick a side each round. Everyone picks at once."));
+      card.appendChild(button("sit down →", "", function(){ o.parentNode.removeChild(o); self.deal(); }));
+      o.appendChild(card);
+      this.dom.appendChild(o);
+      this.say("Five rounds. Watch what the Eagle <b>pays</b>.");
     }
     intro(){
       var self = this;
@@ -952,7 +969,7 @@
       var card = h("div", "ts-overlay-card");
       card.appendChild(prop("flashlight"));
       card.appendChild(h("p", "", "Guessing is hard. So the Eagle tries something new: <b>it pays to look</b>. Chip tracking, audits of data centres, logs of who rents what."));
-      card.appendChild(h("p", "", "Now open doors get caught <b>7 times in 10</b>, bluff or not. And there's a new move: <b>Let them check</b>, +3."));
+      card.appendChild(h("p", "", "Now open doors get caught <b>7 times in 10</b>, bluff or not. And there's a new move: <b>Let them check</b>. Checkers share the Eagle's reward without the Panda's snub, but a bluffing Eagle pays them just 1."));
       card.appendChild(button("got it →", "", function(){ o.parentNode.removeChild(o); self.deal(); }));
       o.appendChild(card);
       this.dom.appendChild(o);
@@ -961,7 +978,7 @@
     deal(){
       var g = this.g, self = this;
       var d = TrustTable.deal(g);
-      this.roundTag.textContent = "round " + (++this.done) + " of " + this.rounds;
+      this.roundTag.textContent = "round " + (++this.done) + " of " + this.rounds + (this.flash ? " · " + Math.round(d.belief * 100) + "% it's serious" : "");
       mood(this.eagle, "neutral"); mood(this.panda, "neutral");
       var stamp = this.eagle.querySelector(".ts-stamp"); if(stamp) stamp.remove();
       this.signalBox.innerHTML = "";
@@ -1022,8 +1039,11 @@
     verdict(res, me){
       var who = res.serious ? "It was <b>serious</b>." : "It was a <b>bluff</b>.";
       var mine = "You played <b>" + TrustTable.CHOICES[me.choice].label.toLowerCase() + "</b>: " + me.why + ", <b>" + signed(me.gain) + "</b>.";
-      var best = res.picks.slice(1).sort(function(a, b){ return b.gain - a.gain; })[0];
-      var star = best.gain > me.gain ? " Best this round: " + TrustTable.RULES[best.seat].name + " (" + signed(best.gain) + ")." : " Nobody did better.";
+      var top = Math.max.apply(null, res.picks.map(function(p){ return p.gain; }));
+      var tops = res.picks.filter(function(p){ return p.gain === top; }).map(function(p){ return p.seat === "you" ? "you" : TrustTable.RULES[p.seat].name; });
+      var star = me.gain === top
+        ? (tops.length > 1 ? " Top this round, tied with " + tops.filter(function(n){ return n !== "you"; }).join(", ") + "." : " Best move this round!")
+        : " Best this round: " + tops.join(", ") + " (" + signed(top) + ").";
       return who + " " + mine + star;
     }
     finish(){
@@ -1035,7 +1055,7 @@
       var line = "You finish <b>" + ord + "</b> with " + plural(g.chips.you, "chip") + ". " + (place === 1 ? "Top of the table!" : "Richest: " + TrustTable.RULES[ranked[0]].name + " (" + g.chips[ranked[0]] + ").");
       if(this.flash){
         var kom = g.chips.komodo;
-        this.say(line + " Notice the Open Door (" + kom + ")? <b>Once the Eagle could look, it didn't need to be believed.</b>");
+        this.say(line + " Notice the Open Door (" + kom + ")? Checking did the job signals used to do: <b>once the Eagle could look, it needed less belief.</b>");
         this.next("place your bets →");
       }else{
         this.say(line + " Next: the Eagle gets a new tool.");
@@ -1169,7 +1189,7 @@
       wrap.appendChild(dials); wrap.appendChild(bars);
       this.body.appendChild(wrap);
       this.run();
-      this.next("who did you play like? →");
+      this.next("who were you? →");
     }
     run(){
       var o = this.opts, tot = {}, N = 300, self = this;
@@ -1181,20 +1201,22 @@
       var lo = 0, hi = 1;
       TrustTable.ORDER.forEach(function(k){ tot[k] /= N; lo = Math.min(lo, tot[k]); hi = Math.max(hi, tot[k]); });
       var best = TrustTable.ORDER.slice().sort(function(a, b){ return tot[b] - tot[a]; })[0];
+      var winners = TrustTable.ORDER.filter(function(k){ return tot[best] - tot[k] < .5; });
       TrustTable.ORDER.forEach(function(k){
         var r = self.barEls[k];
         r._bar.firstChild.style.width = Math.max(2, Math.round((tot[k] - lo) / (hi - lo) * 100)) + "%";
         r._n.textContent = Math.round(tot[k]);
-        r.classList.toggle("is-win", k === best);
+        r.classList.toggle("is-win", winners.indexOf(k) >= 0);
       });
       var why;
-      if(o.flashlight > 0) why = "With a flashlight, signals hardly matter: <b>checkers</b> earn safely and the Open Door gets caught.";
+      if(o.flashlight > 0) why = "With a flashlight, <b>letting them check</b> pays: checkers share the Eagle's reward, and the Open Door gets caught.";
       else if(o.loudCost === "low") why = "Cheap burns let bluffers copy the serious Eagles (<b>pooling</b>). The Reader gets fooled, and the Loyalist cashes in.";
-      else if(o.prior === .2) why = "When most Eagles bluff, threats are empty, and <b>the Open Door</b> gets rich.";
+      else if(o.prior === .2) why = "When most Eagles bluff, siding with them rarely pays, and <b>staying out</b> is hard to beat.";
       else if(o.prior === .8) why = "When most Eagles mean it, siding with the Eagle pays and open doors get burned.";
       else if(o.loudCost === "high") why = "Pricey burns mean only serious Eagles burn (<b>separating</b>), so the Reader is almost never fooled.";
       else why = "Average chips after 10 rounds, over " + N + " games. Change one dial at a time.";
-      this.say("Winner: <b>" + TrustTable.RULES[best].title + "</b>. " + why);
+      var names = winners.map(function(k){ return TrustTable.RULES[k].title; });
+      this.say((names.length > 1 ? "Tied at the top: <b>" + names.join(", ") + "</b>. " : "Winner: <b>" + names[0] + "</b>. ") + why);
     }
   };
 
@@ -1287,26 +1309,26 @@
     // folded onto the table's moves (hedge + own = middle, panda = open door)
     style: { H: .60, E: .20, O: .12, V: .08 },
     quote: "“Strong roots, solid stems and flexible branches.”",
-    quoteBy: "Nguyen Phu Trong, Dec 2021 (English translation)",
+    quoteBy: "Nguyễn Phú Trọng, Dec 2021 (English translation)",
     src: "https://vietnamnet.vn/en/diplomacy-pillars-highlighted-at-national-conference-on-foreign-affairs-801332.html",
     // chronological; shown 5 per page. Every line was checked against a
     // second source (research_notes/Vietnam bamboo evidence.md).
     evidence: [
-      { date: "Sep 2023", text: "Lifts US ties to a Comprehensive Strategic Partnership; signs a chip memorandum.",
+      { date: "Sep 2023", move: "E", text: "Lifts US ties to a Comprehensive Strategic Partnership; signs a chip memorandum.",
         src: "https://bidenwhitehouse.archives.gov/briefing-room/statements-releases/2023/09/10/fact-sheet-president-joseph-r-biden-and-general-secretary-nguyen-phu-trong-announce-the-u-s-vietnam-comprehensive-strategic-partnership" },
-      { date: "Dec 2023", text: "Three months later, hosts Xi Jinping: a “shared future” with China.",
+      { date: "Dec 2023", move: "O", text: "Three months later, hosts Xi Jinping: a “shared future” with China.",
         src: "https://tribune.com.pk/story/2449902/china-vietnam-hail-upgrade-of-ties-deals-on-rail-links-data" },
-      { date: "Sep 2024", text: "Sets a goal of 50,000 chip engineers and graduates by 2030.",
+      { date: "Sep 2024", move: "H", text: "Sets a goal of 50,000 chip engineers and graduates by 2030.",
         src: "https://en.vietnamplus.vn/human-resources-development-programme-for-semiconductor-industry-approved-post296999.vnp" },
-      { date: "Dec 2024", text: "Nvidia signs with Vietnam's government for AI centres and buys VinBrain.",
+      { date: "Dec 2024", move: "E", text: "Nvidia signs with Vietnam's government for AI centres and buys VinBrain.",
         src: "https://www.thestar.com.my/tech/tech-news/2024/12/05/nvidia-signs-ai-cooperation-agreement-with-vietnamese-government" },
-      { date: "Jul 2025", text: "Trump announces 20% on Vietnam, 40% on transshipped goods. Never finalised.",
+      { date: "Jul 2025", move: "V", text: "Trump announces 20% on Vietnam, 40% on transshipped goods. Never finalised.",
         src: "https://www.aljazeera.com/economy/2025/7/2/trump-announces-deal-to-impose-20-tariff-on-trade-with-vietnam" },
-      { date: "Dec 2025", text: "Passes its own first AI law, 429 votes of 434.",
+      { date: "Dec 2025", move: "H", text: "Passes its own first AI law, 429 votes of 434.",
         src: "https://e.vnexpress.net/news/tech/vietnam-innovation/national-assembly-passes-first-ever-law-on-artificial-intelligence-4993094.html" },
-      { date: "Jan 2026", text: "Viettel breaks ground on Vietnam's first domestic chip plant.",
+      { date: "Jan 2026", move: "H", text: "Viettel breaks ground on Vietnam's first domestic chip plant.",
         src: "https://www.trendforce.com/news/2026/01/22/news-vietnam-breaks-ground-on-first-domestic-chip-plant-reportedly-aims-trial-production-by-2027/" },
-      { date: "Feb 2026", text: "Viettel switches on Vietnam's first Nvidia DGX B200 supercomputer.",
+      { date: "Feb 2026", move: "E", text: "Viettel switches on Vietnam's first Nvidia DGX B200 supercomputer.",
         src: "https://english.vov.vn/en/society/viettel-launches-vietnams-first-nvidia-dgx-b200-supercomputer-for-ai-development-post1267372.vov" },
       { date: "Sep 2026", text: "Researchers trace banned Nvidia chips diverted via Vietnam, India and Malaysia to China.",
         src: "https://c4ads.org/reports/covert-compute/" },
@@ -1332,6 +1354,8 @@
       if(choices.length){
         mine = TrustTable.match(choices).mix;
         left.appendChild(h("div", "ts-caption", "your moves <span class='ts-bb-key you'>▮</span> vs the real Bamboo <span class='ts-bb-key real'>▮</span>"));
+        var near = TrustTable.match(choices).best, ros = window.SignalingState && SignalingState.ROSTER && SignalingState.ROSTER[near];
+        this.nearLine = "Closest neighbour: the <b>" + TrustTable.RULES[near].name + "</b> (secretly " + (ros ? ros.postcard.country : "?") + ").";
         ["E", "H", "O", "V"].forEach(function(k){
           var r = h("div", "ts-mix ts-bb-mix");
           r.appendChild(h("span", "", TrustTable.CHOICES[k].short));
@@ -1351,7 +1375,8 @@
       for(var p0 = 0; p0 < VIETNAM.evidence.length; p0 += PER){
         var ul = h("ul", "ts-evidence");
         VIETNAM.evidence.slice(p0, p0 + PER).forEach(function(it){
-          var li = h("li", "", "<b>" + it.date + "</b> " + it.text + " ");
+          var tag = it.move ? "<i class='ts-ic ic-" + it.move + "' title='" + TrustTable.CHOICES[it.move].short + "'>" + TrustTable.CHOICES[it.move].icon + "</i> " : "<i class='ts-bb-ctx'>news</i> ";
+          var li = h("li", "", tag + "<b>" + it.date + "</b> " + it.text + " ");
           var a = h("a", "", "source"); a.href = it.src; a.target = "_blank"; a.rel = "noopener";
           li.appendChild(a); ul.appendChild(li);
         });
@@ -1380,7 +1405,7 @@
       right.appendChild(ev);
       wrap.appendChild(left); wrap.appendChild(right);
       this.body.appendChild(wrap);
-      this.say("No rule, bending every round, keeping friends on both sides. The Bamboo was a real country too. Drumroll…");
+      this.say("The icons show which move each real event was. The Bamboo was a real country all along. Drumroll…");
       sfx("drumroll", .45);
       this.later(function(){
         self.cty.innerHTML = "…you were <b>Vietnam</b>.";
@@ -1391,9 +1416,11 @@
         Object.keys(self.real).forEach(function(k){ self.real[k].firstChild.style.width = Math.round(VIETNAM.style[k] * 100) + "%"; });
         sfx("coin_get", .5);
         var line = "Vietnam calls it <b>bamboo diplomacy</b>: strong roots, solid stems, flexible branches.";
-        if(mine) line += " Your moves were <b>" + Math.round(cosine(mine, VIETNAM.style) * 100) + "% bamboo</b>.";
-        self.say(line + " Bending is a strategy too, as long as the roots hold.");
+        if(mine) line += " Your mix of moves was <b>" + Math.round(cosine(mine, VIETNAM.style) * 100) + "% like Vietnam's</b>. " + self.nearLine;
+        else line += " Bending is a strategy too, as long as the roots hold.";
+        self.say(line);
         self.next("what we learned →");
+        self.nav.appendChild(button("unmask everyone", "ghost", function(){ window.TSReveal.prototype.unmask.call(self); }));
       }, 1500);
     }
   };
@@ -1403,7 +1430,7 @@
   // ========================================================================
   window.TSRecap = class TSRecap extends Scene {
     build(){
-      this.title("what we learned", "Four things about signals.");
+      this.title("what we learned", "Five things about signals.");
       var grid = h("div", "ts-recap");
       [
         ["words", "Talk is free.", "A signal convinces only if a bluffer wouldn't pay for it."],
@@ -1417,6 +1444,11 @@
         c.appendChild(h("div", "ts-recap-s", l[2]));
         grid.appendChild(c);
       });
+      var five = h("div", "ts-recap-card ts-recap-five");
+      five.appendChild(crit("bamboo", "happy", 40));
+      five.appendChild(h("div", "ts-recap-t", "5. Small players can bend."));
+      five.appendChild(h("div", "ts-recap-s", "A middle power reads the giants' bills, not their words. Bending between them is a strategy, as long as the roots hold."));
+      grid.appendChild(five);
       this.body.appendChild(grid);
       var more = h("div", "ts-more");
       more.appendChild(button("play again", "ghost", function(){ TS.state.choices = []; TS.state.game = null; publish("slideshow/goto", ["ts_title"]); }));

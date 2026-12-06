@@ -17,7 +17,7 @@
   ["ts_flashlight", "TSTable", { flashlight: true }],
   ["ts_bets", "TSBets"],
   ["ts_playground", "TSPlayground"],
-  ["ts_reveal", "TSReveal"],
+  // ts_reveal (TSReveal) is folded into ts_bamboo: one reveal, Vietnam first
   ["ts_bamboo", "TSBamboo"],
   ["ts_recap", "TSRecap"]
 ].forEach(function(s){

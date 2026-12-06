@@ -2,7 +2,7 @@
 
 An interactive explorable explanation about how AI chip policy works as a costly signal between great powers, and what that means for the middle powers caught in between.
 
-![Signals of Compute Power](assets/cover.png)
+![Signals of Compute Power](assets/cover2.png)
 
 Built in the spirit of Nicky Case's ["The Evolution of Trust"](https://ncase.me/trust/): play first, name the idea after, one idea per screen, and chips as the one thing everyone counts. Pixel art, a cast of animals, and no country named until the very end.
 
@@ -12,14 +12,14 @@ Live: https://melanieyes.github.io/signaling-vietnam-game/
 
 ## What you play
 
-The Eagle (a great power that owns the best chips) threatens to cut off the Panda (a great power that wants them). Is the Eagle serious, or bluffing? The story runs in 18 short screens:
+The Eagle (a great power that owns the best chips) threatens to cut off the Panda (a great power that wants them). Is the Eagle serious, or bluffing? The story runs in 17 short screens:
 
 1. **Talk.** You are the Panda, guessing which of five Eagles is serious. You learn that words are free, and that a signal convinces only if a bluffer would not pay for it.
 2. **Cost.** You are the Eagle, with a secret. You burn chips, swear on TV, and lock chips in a war chest, then the Panda says no and you find out when each bill arrives. Finally you sort the four kinds of cost into one grid.
-3. **The table.** You sit down with six neighbours, each an animal with one simple rule, and play five rounds: side with the Eagle, stay in the middle, or open the door to the Panda.
+3. **The table.** You become the Bamboo, a small neighbour that needs both giants, and sit down with six animals who each play one simple rule. Five rounds: side with the Eagle, stay in the middle, or open the door to the Panda. The best move depends on what the Eagle just paid.
 4. **Checking.** The Eagle gets a flashlight (chip tracking, audits), and a new move appears: let them check.
 5. **The long run.** Bet on who gets richest over 200 games, then turn three dials and watch the winner change.
-6. **The reveal.** Find out which real country you played like, and who every neighbour really was, with dated, sourced evidence from 2023 to 2026. One more reveal waits after that.
+6. **The reveal.** Find out who you really were, which neighbour you played most like, and who every neighbour really was, with dated, sourced evidence from 2023 to 2026.
 
 ![Your seat at the table: the Eagle burns chips, the meter says 86% serious, and seven players reveal their moves at once.](assets/table.png)
 
@@ -73,7 +73,7 @@ words.html        text copy for the older text slides, keyed by id
 css/              slides.css (engine), pixel.css (the pixel skin), story.css (the story screens)
 js/lib/           helpers.js (the pub/sub engine) and sound.js
 js/core/          components: Slideshow, Button, TextBox, Background, Critters (the pixel cast)
-js/sims/          TrustTable.js (the chip economy), TrustStory.js (the 18 story screens),
+js/sims/          TrustTable.js (the chip economy), TrustStory.js (the 17 story screens),
                   SignalingState.js and Level1..3 (hard mode)
 js/slides/        one file per section, each pushing its slides onto the SLIDES array
 research_notes/   sources behind the roster and the reveal

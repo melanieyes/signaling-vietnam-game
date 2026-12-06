@@ -4,8 +4,8 @@
   Pure logic, no DOM, so node can run it (see the balance sim in the scratchpad).
 
   Each round:
-    1. The Eagle is secretly SERIOUS or BLUFFING (the type is sticky: it stays
-       the same with probability `stick`, so reading the last round is useful).
+    1. The Eagle is secretly SERIOUS or BLUFFING, rolled fresh every round
+       (stick 0 by default), so the meter's P(serious | signal) is honest.
     2. It sends one signal: WORDS (free), PLEDGE (tied hands) or FURNACE (sunk).
        Serious Eagles pay for loud signals more often than bluffers do.
     3. Every seat picks at once:
@@ -16,13 +16,16 @@
          O  open the door         share of the Panda's pile (PAY.panda), split
                                   among the open doors; -PAY.cut if the Eagle
                                   meant it (or, with a flashlight, if caught)
-         V  let them check        +3, safe (only when the flashlight is on)
+         V  let them check        flashlight only: checkers share the Eagle's pile
+                                  with its side (no snub), +1 if it was bluffing
     4. Flip: the Eagle's type is revealed and chips move.
 */
 var TrustTable = (function(){
 
   // the payoffs (tuned with the node balance sim)
-  var PAY = { eagleSerious: 10, eagleBluff: 0, panda: 8, cut: 10, middle: 2, check: 3 };
+  // Dec 2026 playtest: Eagle used to tie Middle (round(10/3) - 1 = 2) and
+  // Check (+3 always) beat everything, so nothing was a real decision.
+  var PAY = { eagleSerious: 15, eagleBluff: 0, panda: 8, cut: 10, middle: 2, check: 3, checkBluff: 1 };
 
   var CHOICES = {
     E: { key: "E", label: "Side with the Eagle", short: "Eagle",  icon: "▲" },
@@ -61,30 +64,28 @@ var TrustTable = (function(){
   // `ctx` = { round, signal, belief, flashlight, last }, where last is the
   // previous round's result (or null).
   var RULES = {
-    oryx:    { name: "Oryx",    title: "The Loyalist",  rule: "Always sides with the Eagle.",
+    oryx:    { name: "Oryx",    title: "The Loyalist",  rule: "Always sides with the Eagle. Lets it check, when it can.",
                voice: "Pick a side. I picked.",
                play: function(c){ return c.flashlight ? "V" : "E"; } },
     komodo:  { name: "Komodo",  title: "The Open Door", rule: "Sells to anyone. Always.",
                voice: "Business is business.",
                play: function(){ return "O"; } },
-    lion:    { name: "Lion",    title: "The Late Copier", rule: "Does what most of the table did last round.",
-               voice: "I'll write my own rule. Later.",
+    lion:    { name: "Lion",    title: "The Late Copier", rule: "Copies whatever earned the most last round.",
+               voice: "Whatever worked, I'll do.",
                play: function(c){
                  if(!c.last) return "H";
-                 var n = {}, best = "E";
-                 c.last.picks.forEach(function(p){ n[p.choice] = (n[p.choice] || 0) + 1; });
-                 for(var k in n){ if(n[k] > (n[best] || 0)) best = k; }
+                 var best = c.last.picks.slice().sort(function(a, b){ return b.gain - a.gain; })[0].choice;
                  return best === "V" && !c.flashlight ? "E" : best;
                } },
-    camel:   { name: "Camel",   title: "The Wall-Builder", rule: "Always stays in the middle.",
-               voice: "Walls between everything.",
-               play: function(){ return "H"; } },
+    camel:   { name: "Camel",   title: "The Wall-Builder", rule: "Stays in the middle. Opens the door when the Eagle only talks.",
+               voice: "Talk is cheap. Walls aren't.",
+               play: function(c){ return c.signal === "words" && !c.flashlight ? "O" : "H"; } },
     peacock: { name: "Peacock", title: "The Reader",    rule: "Watches what the Eagle pays, not what it says.",
                voice: "Show me the bill.",
                play: function(c){
                  if(c.flashlight) return "V";
                  if(c.belief > .6) return "E";
-                 if(c.belief < .3) return "O";
+                 if(c.belief < .12) return "O";
                  return "H";
                } },
     tiger:   { name: "Tiger",   title: "The Referee",   rule: "Stays in the middle. Lets checkers in when there are any.",
@@ -98,7 +99,7 @@ var TrustTable = (function(){
     var g = {
       rnd: opts.rnd || Math.random,
       prior: opts.prior != null ? opts.prior : .5,    // share of serious Eagles
-      stick: opts.stick != null ? opts.stick : .7,
+      stick: opts.stick != null ? opts.stick : 0,
       loudCost: opts.loudCost || "mid",
       flashlight: opts.flashlight || 0,               // catch chance, 0 = off
       seats: (opts.seats || ORDER).slice(),
@@ -123,15 +124,16 @@ var TrustTable = (function(){
 
   // resolve with every seat's choice: picks = { seat: "E"|"H"|"O"|"V" }
   function resolve(g, picks){
-    var nE = 0, nO = 0, s;
-    for(s in picks){ if(picks[s] === "E") nE++; if(picks[s] === "O") nO++; }
+    var nE = 0, nO = 0, nV = 0, s;
+    for(s in picks){ if(picks[s] === "E") nE++; if(picks[s] === "O") nO++; if(picks[s] === "V") nV++; }
+    var nSide = nE + nV;   // under the flashlight, checkers count as the Eagle's side
     var eaglePile = g.serious ? PAY.eagleSerious : PAY.eagleBluff, pandaPile = PAY.panda;
     var out = { round: g.round, serious: g.serious, signal: g.signal, belief: g.belief, picks: [], eaglePile: eaglePile, pandaPile: pandaPile };
     g.seats.forEach(function(seat){
       var c = picks[seat], gain = 0, why = "", caught = false;
-      if(c === "E"){ gain = Math.round(eaglePile / nE) - 1; why = !eaglePile ? "a bluffing Eagle pays nobody" : nE > 1 ? "split the Eagle's " + eaglePile + " " + nE + " ways" : "the Eagle's " + eaglePile + ", all yours"; }
+      if(c === "E"){ gain = Math.round(eaglePile / nSide) - 1; why = !eaglePile ? "a bluffing Eagle pays nobody, and the Panda snubs you" : nSide > 1 ? "split the Eagle's " + eaglePile + " " + nSide + " ways, minus 1 for the Panda's snub" : "the Eagle's " + eaglePile + ", all yours, minus 1"; }
       else if(c === "H"){ gain = PAY.middle; why = "safe in the middle"; }
-      else if(c === "V"){ gain = PAY.check; why = "checked and trusted"; }
+      else if(c === "V"){ gain = g.serious ? Math.round(eaglePile / nSide) : PAY.checkBluff; why = g.serious ? "checked and trusted: the Eagle's " + eaglePile + " split " + nSide + " ways" : "checked; a bluffing Eagle pays just 1"; }
       else if(c === "O"){
         gain = Math.round(pandaPile / nO);
         caught = g.flashlight ? g.rnd() < g.flashlight : g.serious;
@@ -156,12 +158,13 @@ var TrustTable = (function(){
 
   // who the player's choices resemble: style mixes over E/H/O/V
   var STYLE = {
-    oryx:    { E: .55, V: .35, H: .10, O: 0 },
-    lion:    { E: .50, V: .20, H: .25, O: .05 },
-    tiger:   { H: .45, V: .35, E: .10, O: .10 },
-    komodo:  { O: .50, H: .40, E: .10, V: 0 },
-    camel:   { H: .55, E: .20, V: .10, O: .15 },
-    peacock: { H: .40, E: .30, O: .25, V: .05 }
+    // close to what each rule actually plays over 5 table + 3 flashlight rounds
+    oryx:    { E: .63, V: .37, H: 0, O: 0 },
+    lion:    { E: .35, H: .25, O: .20, V: .20 },
+    tiger:   { H: .63, V: .37, E: 0, O: 0 },
+    komodo:  { O: 1, H: 0, E: 0, V: 0 },
+    camel:   { H: .75, O: .25, E: 0, V: 0 },
+    peacock: { E: .35, H: .28, O: 0, V: .37 }
   };
   function match(choices){
     var mix = { E: 0, H: 0, O: 0, V: 0 };
