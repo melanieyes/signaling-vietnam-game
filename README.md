@@ -21,6 +21,8 @@ The Eagle (a great power that owns the best chips) threatens to cut off the Pand
 5. **The long run.** Bet on who gets richest over 200 games, then turn three dials and watch the winner change.
 6. **The reveal.** Find out which real country you played like, and who every neighbour really was, with dated, sourced evidence from 2023 to 2026. One more reveal waits after that.
 
+![Your seat at the table: the Eagle burns chips, the meter says 86% serious, and seven players reveal their moves at once.](assets/table.png)
+
 After the story come the theory, the argument, the credits, and an optional **hard mode**: the original three level sandbox with a belief threshold, a downstream shock, and a five round table.
 
 ## The ideas behind it
