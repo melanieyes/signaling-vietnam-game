@@ -102,3 +102,10 @@ Notes:
 
 ## Fact check of the in game lines (2026-12-06)
 All 7 cited URLs reopened. Fixed: quote marked as English translation; Sep 2023 says memorandum (not deal, not top tier); Jul 2025 says Trump announced, third countries (not China), never finalised; summary uses roots, stems, branches. Dec 2023 and Dec 2024 now cite Reuters copies instead of People's Daily and VnExpress.
+
+
+## Round 2 changes (Dec 2026)
+* Jul 2025 tariff item replaced: it was a U.S. action. Now Oct 2025, Vietnam agrees the U.S. framework that includes "cooperating on export controls" (USTR fact sheet; White House joint statement, 26 Oct 2025). The agreement was still being finalised.
+* Dec 2023 Xi visit retagged middle (hedge), not open door.
+* Sep 2024 engineers goal, Dec 2025 AI law, Jan 2026 Viettel chip: tagged "builds own".
+* Sep 2026 smuggling item reworded neutrally: the watchdog alleges no state role.

@@ -947,7 +947,7 @@
   // The full set, for the static fallback when the slide is reached unplayed.
   var MECHANISMS = [
     // laid out as Quek's 2x2 (rows: ex ante, ex post; columns: contingent, non contingent)
-    { name: "Reducible Costs",   def: "Ex ante, contingent. Paid up front, but paid back if the sender follows through. A bluffer never collects, so even a small one convinces." },
+    { name: "Reducible Costs",   def: "Ex ante, contingent. Paid up front, but paid back if the sender follows through. A bluffer never collects, so it convinces whenever the amount locked is more than a bluffer could win." },
     { name: "Sunk Costs",        def: "Ex ante, non contingent. Paid up front and never recovered, whatever happens next. Only a sender who can absorb the loss pays it." },
     { name: "Tied-Hands Costs",  def: "Ex post, contingent. Paid only if the sender backs down: reputation and audience costs that make reneging expensive." },
     { name: "Installment Costs", def: "Ex post, non contingent. Paid over time as the signal continues. Resolve shows in sustained follow through, not one upfront act." }

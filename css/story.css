@@ -524,3 +524,31 @@
 #slideshow .ts-recap-card{ padding:5px 12px; }
 #slideshow .ts-recap-five{ padding:3px 12px; }
 #slideshow .ts-recap-five .critter-figure canvas{ width:34px !important; height:34px !important; }
+/* playtest round 2 */
+#slideshow .ts-seat-gain{ font-size:16px; min-height:18px; color:#6b5444; }
+#slideshow .ts-seat-gain.up{ color:var(--leaf); } #slideshow .ts-seat-gain.down{ color:var(--berry); }
+#slideshow .ts-say .ts-big{ font-size:30px; line-height:1; }
+#slideshow .ts-say .ts-big.up{ color:var(--leaf); } #slideshow .ts-say .ts-big.down{ color:var(--berry); }
+#slideshow .ts-bb-bars .ts-bar:first-child .fill{ background:var(--royal) !important; }
+#slideshow .ts-bb-ctx.own{ color:#3c6f2a; border-color:#3c6f2a; }
+#slideshow .ts-tbl-meter .ts-round{ white-space:nowrap; }
+/* playtest round 2 */
+#slideshow .ts-seat-gain{ font-size:16px; min-height:18px; color:#6b5444; }
+#slideshow .ts-seat-gain.up{ color:var(--leaf); } #slideshow .ts-seat-gain.down{ color:var(--berry); }
+#slideshow .ts-say .ts-big{ font-size:30px; line-height:1; }
+#slideshow .ts-say .ts-big.up{ color:var(--leaf); } #slideshow .ts-say .ts-big.down{ color:var(--berry); }
+#slideshow .ts-bb-bars .ts-bar:first-child .fill{ background:var(--royal) !important; }
+#slideshow .ts-bb-ctx.own{ color:#3c6f2a; border-color:#3c6f2a; }
+#slideshow .ts-tbl-meter .ts-round{ white-space:nowrap; }
+/* wave 3: rules live on the seats, bets live in the playground */
+#slideshow .ts-seat{ position:relative; }
+#slideshow .ts-seat.has-rule{ cursor:pointer; }
+#slideshow .ts-seat-title{ font-size:15px; color:#6b5444; line-height:1; }
+#slideshow .ts-seat-rule{ display:none; position:absolute; left:50%; bottom:100%; transform:translateX(-50%); width:200px; z-index:20;
+  background:#fffaf0; border:3px solid #2b1d14; box-shadow:4px 4px 0 #2b1d14; padding:8px 10px; font-size:17px; line-height:1.15; text-align:left; }
+#slideshow .ts-seat.show-rule .ts-seat-rule{ display:block; }
+#slideshow .ts-play.is-betting .ts-dials{ opacity:.35; pointer-events:none; }
+#slideshow .ts-play.is-betting .ts-bar-row{ cursor:pointer; }
+#slideshow .ts-play.is-betting .ts-bar-row:hover{ outline:3px dashed var(--royal); }
+#slideshow .ts-bar-row.is-bet .ts-bar-name::after{ content:" ★"; color:var(--royal); }
+#slideshow .ts-three .ts-opt-s{ line-height:1.15; }

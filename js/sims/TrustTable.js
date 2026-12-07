@@ -45,7 +45,8 @@ var TrustTable = (function(){
   function signalOdds(serious, loudCost){
     if(serious) return { furnace: .60, pledge: .25, words: .15 };
     var f = { low: .45, mid: .10, high: .02 }[loudCost || "mid"];
-    return { furnace: f, pledge: .15, words: 1 - f - .15 };
+    // bluffers rarely pledge: a broken pledge costs them (TSRefund teaches this)
+    return { furnace: f, pledge: .06, words: 1 - f - .06 };
   }
 
   // what the table believes after a signal: P(serious | signal)
@@ -64,7 +65,7 @@ var TrustTable = (function(){
   // `ctx` = { round, signal, belief, flashlight, last }, where last is the
   // previous round's result (or null).
   var RULES = {
-    oryx:    { name: "Oryx",    title: "The Loyalist",  rule: "Always sides with the Eagle. Lets it check, when it can.",
+    oryx:    { name: "Oryx",    title: "The Loyalist",  rule: "Always sides with the Eagle. Lets inspectors in, once there are any.",
                voice: "Pick a side. I picked.",
                play: function(c){ return c.flashlight ? "V" : "E"; } },
     komodo:  { name: "Komodo",  title: "The Open Door", rule: "Sells to anyone. Always.",
@@ -88,7 +89,7 @@ var TrustTable = (function(){
                  if(c.belief < .12) return "O";
                  return "H";
                } },
-    tiger:   { name: "Tiger",   title: "The Referee",   rule: "Stays in the middle. Lets checkers in when there are any.",
+    tiger:   { name: "Tiger",   title: "The Referee",   rule: "Stays in the middle. Lets inspectors in, once there are any.",
                voice: "My house, my rules.",
                play: function(c){ return c.flashlight ? "V" : "H"; } }
   };
@@ -131,7 +132,7 @@ var TrustTable = (function(){
     var out = { round: g.round, serious: g.serious, signal: g.signal, belief: g.belief, picks: [], eaglePile: eaglePile, pandaPile: pandaPile };
     g.seats.forEach(function(seat){
       var c = picks[seat], gain = 0, why = "", caught = false;
-      if(c === "E"){ gain = Math.round(eaglePile / nSide) - 1; why = !eaglePile ? "a bluffing Eagle pays nobody, and the Panda snubs you" : nSide > 1 ? "split the Eagle's " + eaglePile + " " + nSide + " ways, minus 1 for the Panda's snub" : "the Eagle's " + eaglePile + ", all yours, minus 1"; }
+      if(c === "E"){ gain = Math.round(eaglePile / nSide) - 1; why = !eaglePile ? "a bluffing Eagle pays nobody, and the Panda stops trading with you (−1)" : nSide > 1 ? "split the Eagle's " + eaglePile + " " + nSide + " ways, minus 1 because the Panda stops trading with you" : "the Eagle's " + eaglePile + ", all yours, minus 1"; }
       else if(c === "H"){ gain = PAY.middle; why = "safe in the middle"; }
       else if(c === "V"){ gain = g.serious ? Math.round(eaglePile / nSide) : PAY.checkBluff; why = g.serious ? "checked and trusted: the Eagle's " + eaglePile + " split " + nSide + " ways" : "checked; a bluffing Eagle pays just 1"; }
       else if(c === "O"){

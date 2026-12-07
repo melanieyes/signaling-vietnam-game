@@ -8,15 +8,13 @@
   ["ts_meet", "TSMeet"],
   ["ts_jar", "TSJar"],
   ["ts_secret", "TSSecret"],
-  ["ts_fearon", "TSFearon"],
   ["ts_refund", "TSRefund"],
   ["ts_map", "TSMap"],
   ["ts_backfire", "TSBackfire"],
-  ["ts_neighbours", "TSNeighbours"],
   ["ts_table", "TSTable", {}],
   ["ts_flashlight", "TSTable", { flashlight: true }],
-  ["ts_bets", "TSBets"],
   ["ts_playground", "TSPlayground"],
+  // ts_fearon, ts_neighbours, ts_bets folded into ts_refund, ts_table, ts_playground (playtest round 2)
   // ts_reveal (TSReveal) is folded into ts_bamboo: one reveal, Vietnam first
   ["ts_bamboo", "TSBamboo"],
   ["ts_recap", "TSRecap"]

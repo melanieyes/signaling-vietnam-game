@@ -12,13 +12,13 @@ Live: https://melanieyes.github.io/signaling-vietnam-game/
 
 ## What you play
 
-The Eagle (a great power that owns the best chips) threatens to cut off the Panda (a great power that wants them). Is the Eagle serious, or bluffing? The story runs in 17 short screens:
+The Eagle (a great power that owns the best chips) threatens to cut off the Panda (a great power that wants them). Is the Eagle serious, or bluffing? The story runs in 14 short screens:
 
 1. **Talk.** You are the Panda, guessing which of five Eagles is serious. You learn that words are free, and that a signal convinces only if a bluffer would not pay for it.
-2. **Cost.** You are the Eagle, with a secret. You burn chips, swear on TV, and lock chips in a war chest, then the Panda says no and you find out when each bill arrives. Finally you sort the four kinds of cost into one grid.
-3. **The table.** You become the Bamboo, a small neighbour that needs both giants, and sit down with six animals who each play one simple rule. Five rounds: side with the Eagle, stay in the middle, or open the door to the Panda. The best move depends on what the Eagle just paid.
+2. **Cost.** You are the Eagle, with a secret. You choose between burning chips, a pledge on TV, and a war chest, then the Panda says no and you find out when each bill arrives. Finally you sort the four kinds of cost into one grid.
+3. **The table.** You become the Bamboo, a small neighbour that needs both giants, and sit down with six animals who each play one simple rule (tap a seat to read it). Five rounds: side with the Eagle, stay in the middle, or open the door to the Panda. The best move depends on what the Eagle just paid.
 4. **Checking.** The Eagle gets a flashlight (chip tracking, audits), and a new move appears: let them check.
-5. **The long run.** Bet on who gets richest over 200 games, then turn three dials and watch the winner change.
+5. **The long run.** Bet on who gets richest on average, then turn three dials and watch the winner change.
 6. **The reveal.** Find out who you really were, which neighbour you played most like, and who every neighbour really was, with dated, sourced evidence from 2023 to 2026.
 
 ![Your seat at the table: the Eagle burns chips, the meter says 86% serious, and seven players reveal their moves at once.](assets/table.png)
@@ -28,15 +28,15 @@ After the story come the theory, the argument, the credits, and an optional **ha
 ## The ideas behind it
 
 * **Fearon (1997):** a signal is believed when a bluffer could not afford to send it. Sinking costs and tying hands are two ways to make it costly.
-* **Quek (2021):** costly signals come in four shapes, sorted by two questions. When do you pay: now (ex ante) or later (ex post)? And does backing down change the bill (contingent) or not?
+* **Quek (2021):** costly signals come in four shapes, sorted by two questions. When do you pay: now (ex ante) or later (ex post)? And does giving up change the bill (contingent) or not?
 
-| | Backing down changes the bill | Same bill whatever you do |
+| | Giving up changes the bill | Same bill whatever you do |
 |---|---|---|
 | **Pay now (ex ante)** | Reducible cost: the war chest | Sunk cost: the furnace |
 | **Pay later (ex post)** | Tied hands: the pledge | Installment cost: the meter |
 
 * **Credible is not the same as control:** a threat that is too believable can push the Panda to build its own chips.
-* **Looking beats guessing:** verification turns signals into evidence and changes who wins at the table.
+* **Looking beats guessing:** checking can stand in for costly signals, and it changes who wins at the table.
 
 It is a toy model for building intuition, not a forecast. The neighbours' rules are cartoons of real moves, not predictions.
 
@@ -73,7 +73,7 @@ words.html        text copy for the older text slides, keyed by id
 css/              slides.css (engine), pixel.css (the pixel skin), story.css (the story screens)
 js/lib/           helpers.js (the pub/sub engine) and sound.js
 js/core/          components: Slideshow, Button, TextBox, Background, Critters (the pixel cast)
-js/sims/          TrustTable.js (the chip economy), TrustStory.js (the 17 story screens),
+js/sims/          TrustTable.js (the chip economy), TrustStory.js (the 14 story screens),
                   SignalingState.js and Level1..3 (hard mode)
 js/slides/        one file per section, each pushing its slides onto the SLIDES array
 research_notes/   sources behind the roster and the reveal
