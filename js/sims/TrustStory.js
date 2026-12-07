@@ -138,6 +138,9 @@
     }
     say(html){
       this.sayBox.innerHTML = "<div>" + html + "</div>";
+      // the narrator box may grow within a screen but never shrinks, so the scene doesn't bounce
+      var foot = this.sayBox.parentNode, hgt = foot && foot.offsetHeight;
+      if(hgt && hgt > (this._footH || 0)){ this._footH = hgt; foot.style.minHeight = hgt + "px"; }
       this.sayBox.classList.remove("is-new"); void this.sayBox.offsetWidth;
       this.sayBox.classList.add("is-new");
     }
@@ -244,8 +247,8 @@
     { key: "pledge",  move: "makes a pledge on live TV. If it gives up the threat, its own voters punish it.", cost: "costs it: nothing now, 7 chips if it gives up", truth: true,
       why: "Cheap only if you mean it. A bluffer would have to give up, and pay." },
     { key: "meter",   move: "promises to pay border inspectors 1 chip a month, from next month on.", cost: "costs it: nothing today, then 1 chip every month", truth: true,
-      why: "Small, but every chip paid is gone for good. A bluffer won't sign up to pay for months." },
-    { key: "jar",     move: "locks 3 chips in a war chest. It gets them back only if it carries out the threat.", cost: "costs it: 3 chips now, back only if it follows through", truth: true,
+      why: "Small, but every chip paid is gone for good. A bluffer won't agree to pay for months." },
+    { key: "jar",     move: "locks 7 chips in a war chest. It gets them back only if it carries out the threat.", cost: "costs it: 7 chips now, back only if it follows through", truth: true,
       why: "A bluffer never follows through, so it never sees those chips again." }
   ];
   // props are 16x16 pixel sprites painted on a canvas (VT323 has no emoji)
@@ -328,7 +331,7 @@
       this.later(function(){
         if(self.i < EAGLES.length){ self.show(); return; }
         self.choices.innerHTML = "";
-        self.say("You read <b>" + self.right + " of 5</b>. Notice: the serious ones all <b>paid something a bluffer wouldn't</b>.");
+        self.say("You read <b>" + self.right + " of 5</b>. Notice: the serious ones all <b>risked a bill a bluffer wouldn't</b>.");
         self.next("who were they? →");
       }, 3400);
     }
@@ -383,7 +386,7 @@
     words:   { label: "Words",       serious: 10, bluff: 10 },
     meter:   { label: "Meter",       serious: 7,  bluff: 3 },
     pledge:  { label: "Pledge",      serious: 8,  bluff: 2 },
-    jar:     { label: "War chest",   serious: 9,  bluff: 2 },
+    jar:     { label: "War chest",   serious: 9,  bluff: 1 },
     furnace: { label: "Furnace",     serious: 7,  bluff: 1 }
   };
   window.TSJar = class TSJar extends Scene {
@@ -436,9 +439,9 @@
       this.math.innerHTML = "P(serious | " + j.label.toLowerCase() + ") = " + j.serious + " ÷ (" + j.serious + " + " + j.bluff + ") = <b>" + Math.round(p * 100) + "%</b>. That's Bayes' rule: count only the Eagles who would send this signal.";
       this.tried[k] = true;
       var n = Object.keys(this.tried).length;
-      if(k === "words") this.say("Everyone talks, so no bean falls out. The Panda is <b>exactly as unsure as before</b>.");
-      else if(k === "jar") this.say("A serious Eagle gets its chips back; a bluffer just loses them. That gap scares <b>most</b> bluffers out, as long as the chest holds more than a bluffer could win.");
-      else this.say("Most bluffers won't pay this, so most fall out (and not every serious Eagle sends it either). What's left is mostly serious, not all: a <b>semi separating</b> signal. That's what a costly signal does." + (n < 2 ? " Try another signal." : ""));
+      if(k === "words") this.say("Everyone talks, so no bean falls out: <b>still 50%</b>. (Later, when serious Eagles can pick louder signals, talk alone even looks <b>suspicious</b>.)");
+      else if(k === "jar") this.say("A serious Eagle gets its chips back; a bluffer just loses them. So almost every bluffer falls out.");
+      else this.say("Most bluffers fall out, but not all: a <b>semi separating</b> signal. That's what a costly signal does." + (n < 2 ? " Try another signal." : ""));
       if(n >= 1 && !this.nav.firstChild) this.next("now you're the Eagle →");
     }
   };
@@ -458,7 +461,7 @@
       er.appendChild(this.pile = pile(10));
       left.appendChild(er);
       var right = h("div", "ts-side row");
-      right.appendChild(this.pbub = bubble("“I'll give in only if you burn <b>" + this.bar + "</b> chips or more.”", "point-right"));
+      right.appendChild(this.pbub = bubble("“I'll stop only if you burn <b>" + this.bar + "</b> chips or more.”", "point-right"));
       right.appendChild(this.panda = crit("panda", "neutral", 88, "the Panda"));
       row.appendChild(left); row.appendChild(right);
       this.body.appendChild(row);
@@ -499,7 +502,7 @@
         if(believed){ mood(self.panda, "worried"); setPile(self.pile, 10 + net); fly(self, self.panda, self.pile, self.prize); sfx("coin_get"); }
         else { mood(self.panda, "happy"); sfx("bonk", .4); }
         var best = self.type === "bluff" ? "Best for a bluffer: burn <b>0</b>. Faking it costs more than it wins." : "Best when serious: burn exactly <b>" + self.bar + "</b>.";
-        self.say((believed ? "The Panda gave in. " : "The Panda didn't buy it. ") + "Net: <b>" + signed(net) + "</b> (now " + plural(10 + net, "chip") + "). " + best);
+        self.say((believed ? "The Panda gave in. " : "The Panda didn't believe you. ") + "Net: <b>" + signed(net) + "</b> (now " + plural(10 + net, "chip") + "). " + best);
         if(self.type === "bluff") self.ctrl.appendChild(button("flip again →", "", function(){ self.play("serious"); }));
         else self.summary();
       }, 600);
@@ -513,7 +516,7 @@
       this.ctrl.appendChild(t);
       this.ctrl.appendChild(button("what if the Panda asked for just 3?", "", function(){
         self.ctrl.innerHTML = "";
-        self.pbub.innerHTML = "“OK, I'll give in for <b>3</b>.”";
+        self.pbub.innerHTML = "“OK, I'll stop for <b>3</b>.”";
         var t2 = h("div", "ts-mini");
         t2.innerHTML = "<div><b>Bluffer</b>: burn 3, win 6 = <b>+3</b>. Worth it now!</div><div><b>Serious</b>: burn 3, win 10 = <b>+7</b>.</div>";
         self.ctrl.appendChild(t2);
@@ -590,22 +593,37 @@
   var BILLS = {
     burn:  { prop: "furnace", t: "Burn 7",     s: "Pay 7 now. Gone whatever happens.",             now: 7, refund: 0, back: 0 },
     swear: { prop: "pledge",  t: "Pledge on TV", s: "Pay nothing now. Lose 7 only if you give up.", now: 0, refund: 0, back: 7 },
-    chest: { prop: "jar",     t: "War chest",   s: "Lock 3 now. Get them back if you follow through.", now: 3, refund: 3, back: 0 }
+    chest: { prop: "jar",     t: "War chest",   s: "Lock 7 now. Get them back if you follow through.", now: 7, refund: 7, back: 0 }
   };
   function billCost(sig, type, act){
     var b = BILLS[sig];
     return act === "carry" ? b.now - b.refund + CUT[type] : b.now + b.back + FACE[type];
   }
+  // one note per type, signal and button pressed, so the text always matches the move
   var REFUND_NOTE = {
     serious: {
-      burn:  "The 7 were gone before the Panda even answered. You meant it, so you carry it out: no extra cost.",
-      swear: "Free up front, and you meant it, so carrying it out costs nothing. A pledge is cheap for the serious.",
-      chest: "You followed through, so the chest paid you back. Total cost: nothing."
+      carry: {
+        burn:  "The 7 were gone before the Panda answered. You meant it, so carrying it out cost nothing more.",
+        swear: "Free up front, and carrying it out cost you nothing. <b>A pledge is cheap for the serious.</b>",
+        chest: "You followed through, so the chest paid you back. Total cost: nothing."
+      },
+      walk: {
+        burn:  "The 7 stay burned, and you lost the cut-off you wanted. Giving up never made sense.",
+        swear: "Your voters take 7 on top. A serious Eagle that pledged has every reason to carry it out.",
+        chest: "The chest keeps your 7, and you lost the cut-off you wanted. Following through was free."
+      }
     },
     bluff: {
-      burn:  "The same 7 a serious Eagle pays. A burn bills everyone alike, before anyone answers.",
-      swear: "The trap: carrying out costs 8, giving up costs 7. A bluffer loses either way, so <b>a bluffer almost never pledges</b>.",
-      chest: "You walk away, so the chest keeps your 3. <b>Bluffers never collect.</b>"
+      carry: {
+        burn:  "The 7 were already gone, and the cut-off hurt your own firms too. A burn bills everyone alike.",
+        swear: "The trap: carrying out costs 8, giving up costs 7. A bluffer loses either way, so <b>a bluffer almost never pledges</b>.",
+        chest: "You got the 7 back, but the cut-off hurt your own firms (8). The chest only pays off if you wanted the cut-off."
+      },
+      walk: {
+        burn:  "The same 7 a serious Eagle pays. A burn bills everyone alike, before anyone answers.",
+        swear: "The trap: giving up costs 7, carrying out costs 8. A bluffer loses either way, so <b>a bluffer almost never pledges</b>.",
+        chest: "You walk away, so the chest keeps your 7. <b>Bluffers never collect.</b>"
+      }
     }
   };
   window.TSRefund = class TSRefund extends Scene {
@@ -636,7 +654,7 @@
       this.body.appendChild(this.opts);
       this.ctrl = h("div", "ts-ctrl");
       this.body.appendChild(this.ctrl);
-      this.say("Three louder signals. If the Panda gives in, the pledge and the chest cost you <b>nothing</b>, the burn costs 7. But this time the Panda <b>refuses</b>. You're <b>serious</b>: pick one and watch <b>when</b> the bill arrives.");
+      this.say("Three louder signals. If the Panda gives in, a pledge costs you <b>nothing at all</b>. But this time the Panda <b>refuses</b>. You're <b>serious</b>: pick one and see <b>when</b> you pay.");
     }
     reset(type){
       this.type = type;
@@ -662,8 +680,8 @@
       this.later(function(){
         self.pbub.innerHTML = "“Not scared. Do it, then.”";
         mood(self.panda, "angry"); sfx("thump", .4);
-        var walkWhy = (sig === "burn" ? "the 7 stay burned" : sig === "swear" ? "your voters take 7" : "the chest keeps your 3") + (FACE[type] ? ", and you lose face (2)" : "");
-        var carryWhy = (CUT[type] ? "the cut-off costs you " + CUT[type] : "the cut-off costs you nothing") + (sig === "chest" ? ", and you get the 3 back" : "");
+        var walkWhy = (sig === "burn" ? "the 7 stay burned" : sig === "swear" ? "your voters take 7" : "the chest keeps your 7") + (FACE[type] ? ", and you lose the cut-off you wanted (2)" : "");
+        var carryWhy = (CUT[type] ? "the cut-off costs you " + CUT[type] : "the cut-off costs you nothing") + (sig === "chest" ? ", and you get the 7 back" : "");
         self.ctrl.innerHTML = "";
         self.ctrl.appendChild(button("<b>carry it out</b><span>" + carryWhy + "</span>", "ts-choice", function(){ self.act(sig, "carry"); }));
         self.ctrl.appendChild(button("<b>give up</b><span>" + walkWhy + "</span>", "ts-choice", function(){ self.act(sig, "walk"); }));
@@ -678,7 +696,7 @@
       else sfx(cost > 6 ? "bonk" : "thump", .4);
       mood(this.eagle, cost > 6 ? "worried" : "happy");
       this.done[type]++;
-      this.say("Total bill: <b>" + plural(cost, "chip") + "</b> (the other choice: " + other + "). " + REFUND_NOTE[type][sig]);
+      this.say("Total bill: <b>" + plural(cost, "chip") + "</b> (the other choice: " + other + "). " + REFUND_NOTE[type][how][sig]);
       this.ctrl.appendChild(button("try another signal", "ghost", function(){ self.reset(type); }));
       if(this.done.serious && this.done.bluff) this.ctrl.appendChild(button("compare all three →", "", function(){ self.summary(); }));
       else this.ctrl.appendChild(button(type === "serious" ? "now try it bluffing →" : "back to serious →", "", function(){ self.reset(type === "serious" ? "bluff" : "serious"); }));
@@ -693,7 +711,7 @@
       }
       var t = h("table", "ts-table2");
       t.innerHTML =
-        "<tr><th></th><th>when it bills you</th><th>serious pays, at best</th><th>bluffer pays, at best</th></tr>" +
+        "<tr><th></th><th>when you pay</th><th>serious: lowest cost</th><th>bluffer: lowest cost</th></tr>" +
         "<tr><th>Burn</th><td>before, whatever happens</td><td>" + best("burn", "serious") + "</td><td>" + best("burn", "bluff") + "</td></tr>" +
         "<tr><th>Pledge</th><td>after, only if you give up</td><td>" + best("swear", "serious") + "</td><td>" + best("swear", "bluff") + "</td></tr>" +
         "<tr><th>War chest</th><td>before, refunded if you follow through</td><td>" + best("chest", "serious") + "</td><td>" + best("chest", "bluff") + "</td></tr>";
@@ -760,6 +778,7 @@
         sfx("bonk", .35);
         this.say(s.r !== r
           ? "Not quite. Think about <b>when</b>: does the " + s.name.toLowerCase() + " cost you before the Panda answers, or after?"
+          : s.key === "meter" ? "Not quite. You can stop paying, but chips <b>already paid</b> stay paid, whatever you do next. So giving up doesn't change the bill you've run up."
           : "Not quite. Think about <b>giving up</b>: would it change what the " + s.name.toLowerCase() + " costs you?");
         return;
       }
@@ -783,7 +802,7 @@
       this.colHead.forEach(function(e, i){ e.appendChild(h("div", "ts-map-book", C[i])); });
       SORT.forEach(function(s){ s.termEl.innerHTML = "<b>" + s.term + "</b>"; });
       this.tray.innerHTML = "";
-      this.tray.appendChild(h("div", "ts-lesson ts-map-lesson", "Paying now shows the Panda something it can <b>count</b>. Paying later works only if <b>giving up would hurt you</b>."));
+      this.tray.appendChild(h("div", "ts-lesson ts-map-lesson", "Paying now shows the Panda something it can <b>count</b>. Paying later convinces only if a bluffer would <b>refuse the later bill</b>."));
       sfx("coin_get");
       this.say("Pay now or later: <b>ex ante</b> or <b>ex post</b>. Does giving up change the bill: <b>contingent</b> or not. Fearon found two of these boxes. <b>Quek</b> filled all four.");
       this.next("one more twist →");
@@ -884,7 +903,7 @@
   // 10 + 11. THE TABLE (config.flashlight: the verify chapter)
   // ========================================================================
   var SIG_HINT = {
-    words: "The Eagle <b>just talks</b>. Serious Eagles usually pay for something louder, so talk alone is a bad sign.",
+    words: "The Eagle <b>just talks</b>. In the jar, talk told you nothing. Here, serious Eagles almost always pick something louder, so <b>talk alone is a bad sign</b>.",
     pledge: "The Eagle <b>makes a pledge on TV</b>. Bluffers almost never pledge.",
     furnace: "The Eagle <b>burns its own chips</b>."
   };
@@ -925,14 +944,19 @@
       this.seatEls = {};
       this.g.seats.forEach(function(s){
         var el = h("div", "ts-seat" + (s === "you" ? " is-you" : ""));
-        el.appendChild(crit(s === "you" ? "bamboo" : s, "neutral", 52));
-        el.appendChild(h("div", "ts-seat-name", s === "you" ? "you · Bamboo" : TrustTable.RULES[s].name));
+        el.appendChild(crit(s === "you" ? "bamboo" : s, "neutral", 44));
+        el.appendChild(h("div", "ts-seat-name", s === "you" ? "Bamboo" : TrustTable.RULES[s].name));
+        if(s === "you") el.appendChild(h("div", "ts-seat-title", "you"));
         if(s !== "you"){
           var R = TrustTable.RULES[s];
           el.appendChild(h("div", "ts-seat-title", R.title.replace("The ", "")));
-          el.appendChild(el._rule = h("div", "ts-seat-rule", "<b>" + R.title + "</b><br>" + R.rule));
+          // inspectors don't exist before the flashlight: show only the first sentence
+          var ruleText = flash ? R.rule : R.rule.split(". ")[0].replace(/\.?$/, ".");
+          el.appendChild(h("div", "ts-seat-q", "?"));
+          el.appendChild(el._rule = h("div", "ts-seat-rule", "<b>" + R.title + "</b><br>" + ruleText));
           el.classList.add("has-rule");
-          el.addEventListener("click", function(){
+          el.addEventListener("click", function(ev){
+            ev.stopPropagation();
             var open = el.classList.contains("show-rule");
             self.dom.querySelectorAll(".ts-seat.show-rule").forEach(function(x){ x.classList.remove("show-rule"); });
             if(!open) el.classList.add("show-rule");
@@ -953,10 +977,10 @@
       // under the flashlight, checking replaces siding (it would only ever beat it)
       var keys = flash ? ["V", "H", "O"] : ["E", "H", "O"];
       var hint = {
-        E: "serious: share 15, minus 1 · bluff: −1",
+        E: "serious: 15 shared, −1 · bluff: −1",
         H: "+2, whatever happens",
-        O: flash ? "share 8, minus 10 if caught (7 in 10)" : "share 8, minus 10 if it's serious",
-        V: "serious: share 15 · bluff: +1"
+        O: flash ? "8 shared, −10 if caught (7 in 10)" : "8 shared, −10 if it's serious",
+        V: "serious: 15 shared · bluff: +1"
       };
       keys.forEach(function(k){
         var c = TrustTable.CHOICES[k];
@@ -964,7 +988,12 @@
         self.hand.appendChild(b);
       });
 
+      // any tap elsewhere closes an open rule card
+      this.dom.addEventListener("click", function(){ self.closeRules(); });
       if(flash) this.intro(); else this.meet();
+    }
+    closeRules(){
+      this.dom.querySelectorAll(".ts-seat.show-rule").forEach(function(x){ x.classList.remove("show-rule"); });
     }
     // the first table: say who you are before the first card
     meet(){
@@ -1016,6 +1045,7 @@
       this.say(base + "<b>Your move.</b>");
     }
     pick(k){
+      this.closeRules();
       var g = this.g, self = this;
       this.hand.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
       this.hand.classList.add("is-locked");
@@ -1043,7 +1073,7 @@
           var el = self.seatEls[p.seat];
           el._chips.textContent = g.chips[p.seat] + " chips";
           floatText(self, el, p.gain);
-          el._gain.textContent = signed(p.gain);
+          el._gain.textContent = signed(p.gain) + (p.caught ? " caught" : "");
           el._gain.className = "ts-seat-gain " + (p.gain > 0 ? "up" : p.gain < 0 ? "down" : "");
           if(p.caught) el._card.classList.add("is-caught");
           var ch = el.querySelector(".critter");
@@ -1058,7 +1088,8 @@
     verdict(res, me){
       var who = "<b class='ts-big " + (me.gain > 0 ? "up" : me.gain < 0 ? "down" : "") + "'>" + signed(me.gain) + "</b> " + (res.serious ? "It was <b>serious</b>." : "It was a <b>bluff</b>.");
       if(!res.serious && res.signal === "pledge") who += " It pledged while bluffing, so its own voters will make it pay.";
-      var mine = "You played <b>" + TrustTable.CHOICES[me.choice].label.toLowerCase() + "</b>: " + me.why + ", <b>" + signed(me.gain) + "</b>.";
+      var lab = TrustTable.CHOICES[me.choice].label;
+      var mine = "You played <b>" + lab.charAt(0).toLowerCase() + lab.slice(1) + "</b>: " + me.why + ", <b>" + signed(me.gain) + "</b>.";
       var top = Math.max.apply(null, res.picks.map(function(p){ return p.gain; }));
       var tops = res.picks.filter(function(p){ return p.gain === top; }).map(function(p){ return p.seat === "you" ? "you" : TrustTable.RULES[p.seat].name; });
       var star = me.gain === top
@@ -1075,7 +1106,7 @@
       var line = "You finish <b>" + ord + "</b> with " + plural(g.chips.you, "chip") + ". " + (place === 1 ? "Top of the table!" : "Richest: " + TrustTable.RULES[ranked[0]].name + " (" + g.chips[ranked[0]] + ").");
       if(this.flash){
         var kom = g.chips.komodo;
-        this.say(last + "<br>" + line + " Notice the Open Door (" + kom + ")? Checking did the job signals used to do: <b>once the Eagle could look, it needed less belief.</b>");
+        this.say(last + "<br>" + line + " Notice the Open Door (" + kom + ")? Checking did the job signals used to do: <b>once the Eagle could look, it didn't need to be believed as much.</b>");
         this.next("place your bets →");
       }else{
         this.say(last + "<br>" + line + " Next: the Eagle gets a new tool.");
@@ -1191,6 +1222,7 @@
             self.opts[d.key] = o[0];
             self.lastDial = d.key;
             self.run();
+            if(!self.nav.firstChild) self.next("who were you? →");
           });
           seg.appendChild(b);
         });
@@ -1220,7 +1252,6 @@
       this.barEls[k].classList.add("is-bet");
       this.run();
       sfx(this.barEls[k].classList.contains("is-win") ? "coin_get" : "bonk");
-      this.next("who were you? →");
     }
     run(){
       var o = this.opts, tot = {}, N = 300, self = this;
@@ -1350,7 +1381,8 @@
   var VIETNAM = {
     // research mix { hedge .35, own .25, eagle .20, panda .12, verify .08 },
     // folded onto the table's moves (hedge + own = middle, panda = open door)
-    style: { H: .60, E: .20, O: .12, V: .08 },
+    // counted from the tagged evidence below: 1 eagle, 1 middle + 5 builds own (= middle), 1 check
+    style: { H: .75, E: .125, O: 0, V: .125 },
     quote: "“Strong roots, solid stems and flexible branches.”",
     quoteBy: "Nguyễn Phú Trọng, Dec 2021 (English translation)",
     src: "https://vietnamnet.vn/en/diplomacy-pillars-highlighted-at-national-conference-on-foreign-affairs-801332.html",
@@ -1363,7 +1395,7 @@
         src: "https://tribune.com.pk/story/2449902/china-vietnam-hail-upgrade-of-ties-deals-on-rail-links-data" },
       { date: "Sep 2024", move: "B", text: "Sets a goal of 50,000 chip engineers and graduates by 2030.",
         src: "https://en.vietnamplus.vn/human-resources-development-programme-for-semiconductor-industry-approved-post296999.vnp" },
-      { date: "Dec 2024", move: "E", text: "Nvidia signs with Vietnam's government for AI centres and buys VinBrain.",
+      { date: "Dec 2024", move: "B", text: "US firm Nvidia agrees to build AI centres with Vietnam's government and buys VinBrain.",
         src: "https://www.thestar.com.my/tech/tech-news/2024/12/05/nvidia-signs-ai-cooperation-agreement-with-vietnamese-government" },
       { date: "Oct 2025", move: "V", text: "Agrees a US trade framework that includes cooperation on export controls. Not yet final.",
         src: "https://ustr.gov/about/policy-offices/press-office/fact-sheets/2025/october/fact-sheet-united-states-and-viet-nam-reach-framework-agreement-reciprocal-fair-and-balanced-trade" },
@@ -1371,11 +1403,11 @@
         src: "https://e.vnexpress.net/news/tech/vietnam-innovation/national-assembly-passes-first-ever-law-on-artificial-intelligence-4993094.html" },
       { date: "Jan 2026", move: "B", text: "Viettel breaks ground on Vietnam's first domestic chip plant.",
         src: "https://www.trendforce.com/news/2026/01/22/news-vietnam-breaks-ground-on-first-domestic-chip-plant-reportedly-aims-trial-production-by-2027/" },
-      { date: "Feb 2026", move: "E", text: "Viettel switches on Vietnam's first Nvidia DGX B200 supercomputer.",
+      { date: "Feb 2026", move: "B", text: "Viettel switches on Vietnam's first Nvidia DGX B200 supercomputer.",
         src: "https://english.vov.vn/en/society/viettel-launches-vietnams-first-nvidia-dgx-b200-supercomputer-for-ai-development-post1267372.vov" },
       { date: "Sep 2026", text: "A watchdog traces smuggled Nvidia chips through Vietnam, India and Malaysia; it alleges no state role.",
         src: "https://c4ads.org/reports/covert-compute/" },
-      { date: "Nov 2026", text: "Washington tightens AI chip licences for five neighbours, warning more may follow.",
+      { date: "Nov 2026", text: "Washington adds five more countries to its AI chip licence rules, warning more may follow.",
         src: "https://www.akingump.com/print/v2/content/1140706/bis-issues-interim-final-rule-restricting-remote-access-to-advanced-semiconductors-adding-five-countries-to-advanced-computing-license-requirements-and-formally-rescinding-ai-diffusion-rule.pdf" }
     ]
   };
@@ -1396,7 +1428,7 @@
       this.real = {};
       if(choices.length){
         mine = TrustTable.match(choices).mix;
-        left.appendChild(h("div", "ts-caption", "your moves <span class='ts-bb-key you'>▮</span> and the real Bamboo <span class='ts-bb-key real'>▮</span> (our reading of the events)"));
+        left.appendChild(h("div", "ts-caption", "your moves <span class='ts-bb-key you'>▮</span> and the real Bamboo <span class='ts-bb-key real'>▮</span> (counted from the events: <i>builds own</i> counts as middle)"));
         var near = TrustTable.match(choices).best, ros = window.SignalingState && SignalingState.ROSTER && SignalingState.ROSTER[near];
         this.nearLine = "Closest neighbour: the <b>" + TrustTable.RULES[near].name + "</b> (secretly " + (ros ? ros.postcard.country : "?") + ").";
         ["E", "H", "O", "V"].forEach(function(k){
@@ -1478,9 +1510,9 @@
       var grid = h("div", "ts-recap");
       [
         ["words", "Talk is free.", "A signal convinces only if a bluffer wouldn't pay for it."],
-        ["pledge", "A pledge is cheap, until it's tested.", "Burned chips are gone, but never trap you. Pledges can."],
+        ["pledge", "When you pay matters.", "Pay now or later, and does giving up change the bill? Those two questions sort every cost. The war chest is the most believable."],
         ["furnace", "Too believable can backfire.", "Convince the Panda you'll always cut it off, and it builds its own."],
-        ["flashlight", "Looking beats guessing.", "Checking can stand in for costly signals, and it changes who wins at the table."]
+        ["flashlight", "Looking beats guessing.", "Checking can replace costly signals, and it changes who wins at the table."]
       ].forEach(function(l, i){
         var c = h("div", "ts-recap-card");
         c.appendChild(prop(l[0]));

@@ -124,6 +124,7 @@ var TrustTable = (function(){
   }
 
   // resolve with every seat's choice: picks = { seat: "E"|"H"|"O"|"V" }
+  function signed(n){ return (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n); }
   function resolve(g, picks){
     var nE = 0, nO = 0, nV = 0, s;
     for(s in picks){ if(picks[s] === "E") nE++; if(picks[s] === "O") nO++; if(picks[s] === "V") nV++; }
@@ -133,13 +134,13 @@ var TrustTable = (function(){
     g.seats.forEach(function(seat){
       var c = picks[seat], gain = 0, why = "", caught = false;
       if(c === "E"){ gain = Math.round(eaglePile / nSide) - 1; why = !eaglePile ? "a bluffing Eagle pays nobody, and the Panda stops trading with you (−1)" : nSide > 1 ? "split the Eagle's " + eaglePile + " " + nSide + " ways, minus 1 because the Panda stops trading with you" : "the Eagle's " + eaglePile + ", all yours, minus 1"; }
-      else if(c === "H"){ gain = PAY.middle; why = "safe in the middle"; }
+      else if(c === "H"){ gain = PAY.middle; why = "nobody can punish you"; }
       else if(c === "V"){ gain = g.serious ? Math.round(eaglePile / nSide) : PAY.checkBluff; why = g.serious ? "checked and trusted: the Eagle's " + eaglePile + " split " + nSide + " ways" : "checked; a bluffing Eagle pays just 1"; }
       else if(c === "O"){
         gain = Math.round(pandaPile / nO);
         caught = g.flashlight ? g.rnd() < g.flashlight : g.serious;
-        if(caught){ gain -= PAY.cut; why = g.flashlight ? "the flashlight caught you" : "the Eagle meant it: cut off"; }
-        else why = nO > 1 ? "split the Panda's " + pandaPile + " " + nO + " ways" : "the Panda's " + pandaPile + ", all yours";
+        why = nO > 1 ? "split the Panda's " + pandaPile + " " + nO + " ways" : "the Panda's " + pandaPile + ", all yours";
+        if(caught){ why += " (" + signed(gain) + ")"; gain -= PAY.cut; why += g.flashlight ? ", but the flashlight caught you (−10)" : ", but the Eagle meant it: cut off (−10)"; }
       }
       g.chips[seat] = (g.chips[seat] || 0) + gain;
       out.picks.push({ seat: seat, choice: c, gain: gain, why: why, caught: caught });

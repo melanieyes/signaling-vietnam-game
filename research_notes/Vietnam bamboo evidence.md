@@ -109,3 +109,8 @@ All 7 cited URLs reopened. Fixed: quote marked as English translation; Sep 2023 
 * Dec 2023 Xi visit retagged middle (hedge), not open door.
 * Sep 2024 engineers goal, Dec 2025 AI law, Jan 2026 Viettel chip: tagged "builds own".
 * Sep 2026 smuggling item reworded neutrally: the watchdog alleges no state role.
+
+## Round 3 changes (Dec 2026)
+* Dec 2024 Nvidia deal and Feb 2026 Viettel DGX B200 retagged "builds own": company deals and hardware purchases, not political alignment.
+* The real Bamboo bars are now counted from the eight tagged items (1 eagle, 1 middle, 5 builds own counted as middle, 1 check), so no open door share appears without an event behind it.
+* Nov 2026 item reworded: "adds five more countries" instead of game jargon.

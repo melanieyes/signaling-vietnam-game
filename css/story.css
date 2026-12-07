@@ -552,3 +552,13 @@
 #slideshow .ts-play.is-betting .ts-bar-row:hover{ outline:3px dashed var(--royal); }
 #slideshow .ts-bar-row.is-bet .ts-bar-name::after{ content:" ★"; color:var(--royal); }
 #slideshow .ts-three .ts-opt-s{ line-height:1.15; }
+/* round 3 */
+#slideshow .ts-seat-q{ position:absolute; top:3px; right:5px; width:18px; height:18px; line-height:16px; font-size:15px; text-align:center;
+  border:2px solid var(--royal); color:var(--royal); background:#fffaf0; }
+#slideshow .ts-seat.has-rule:hover{ outline:3px dashed var(--royal); outline-offset:-3px; }
+#slideshow .ts-seat-rule{ bottom:auto !important; top:100%; margin-top:4px; }
+#slideshow .ts-hand .ts-choice, #slideshow .ts-hand:has(.pick-V) .ts-choice{ flex:0 0 282px; width:282px; padding:3px 8px; }
+#slideshow .ts-hand .ts-choice b{ font-size:19px; }
+#slideshow .ts-hand .ts-choice span{ font-size:15px; white-space:nowrap; line-height:1.1; }
+#slideshow .ts-seat{ gap:1px; padding-top:4px; padding-bottom:4px; }
+#slideshow .ts-seat .ts-seat-name{ line-height:1; }
