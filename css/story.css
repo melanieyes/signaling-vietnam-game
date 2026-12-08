@@ -562,3 +562,21 @@
 #slideshow .ts-hand .ts-choice span{ font-size:15px; white-space:nowrap; line-height:1.1; }
 #slideshow .ts-seat{ gap:1px; padding-top:4px; padding-bottom:4px; }
 #slideshow .ts-seat .ts-seat-name{ line-height:1; }
+/* recap: the cast says what it learned */
+#slideshow .ts-recap-screen .ts-body{ gap:10px; }
+#slideshow .ts-rc-talk{ width:660px; display:flex; align-items:center; gap:14px; min-height:118px; }
+#slideshow .ts-rc-icon{ width:64px; flex:0 0 64px; display:flex; justify-content:center; }
+#slideshow .ts-rc-icon .ts-prop{ width:64px; height:64px; }
+#slideshow .ts-bubble.ts-rc-bubble{ flex:1 1 auto; max-width:none; font-size:24px; line-height:1.15; padding:12px 18px; text-align:left; }
+#slideshow .ts-bubble.ts-rc-bubble:after{ left:var(--tail, 0px); }
+#slideshow .ts-rc-line{ width:660px; display:grid; grid-template-columns:repeat(5, 1fr); align-items:end; margin-top:6px; }
+#slideshow .ts-rc-spot{ position:relative; background:none; border:0; padding:4px 0 0; cursor:pointer; display:flex; flex-direction:column; align-items:center; font:inherit; color:inherit; }
+#slideshow .ts-rc-spot .critter-figure{ filter:saturate(.55); opacity:.8; }
+#slideshow .ts-rc-spot:hover .critter-figure{ opacity:1; }
+#slideshow .ts-rc-spot.is-on .critter-figure{ transform:translateY(-8px) scale(1.12); filter:none; opacity:1; }
+#slideshow .ts-rc-spot.is-seen .critter-figure{ filter:none; }
+#slideshow .ts-rc-num{ margin-top:4px; min-width:26px; font-size:18px; line-height:22px; background:#fffdf6; box-shadow:var(--px-ring); color:#6b5444; }
+#slideshow .ts-rc-spot.is-seen .ts-rc-num{ color:var(--royal); }
+#slideshow .ts-rc-spot.is-on .ts-rc-num{ background:var(--royal); color:#fffdf6; }
+#slideshow .ts-rc-cite{ font-size:16px; margin-top:4px; }
+#slideshow .ts-rc-hint{ color:#6b5444; font-size:.85em; }

@@ -1506,31 +1506,59 @@
   // ========================================================================
   window.TSRecap = class TSRecap extends Scene {
     build(){
-      this.title("what we learned", "Five things about signals.");
-      var grid = h("div", "ts-recap");
-      [
-        ["words", "Talk is free.", "A signal convinces only if a bluffer wouldn't pay for it."],
-        ["pledge", "When you pay matters.", "Pay now or later, and does giving up change the bill? Those two questions sort every cost. The war chest is the most believable."],
-        ["furnace", "Too believable can backfire.", "Convince the Panda you'll always cut it off, and it builds its own."],
-        ["flashlight", "Looking beats guessing.", "Checking can replace costly signals, and it changes who wins at the table."]
-      ].forEach(function(l, i){
-        var c = h("div", "ts-recap-card");
-        c.appendChild(prop(l[0]));
-        c.appendChild(h("div", "ts-recap-t", (i + 1) + ". " + l[1]));
-        c.appendChild(h("div", "ts-recap-s", l[2]));
-        grid.appendChild(c);
+      var self = this;
+      this.dom.classList.add("ts-recap-screen");
+      this.title("what we learned", "Everyone at the table learned something.");
+      var LESSONS = [
+        { who: "panda",   mood: "neutral", prop: "words",      line: "Anyone can say “I'll cut you off.” Words are free, so words don't move me.",
+          say: "<b>Talk is free.</b> A signal convinces only if a bluffer wouldn't pay for it." },
+        { who: "peacock", mood: "happy",   prop: "jar",        line: "I ask two things. Does it pay now or later? Does giving up change the bill? A war chest is the hardest to fake.",
+          say: "<b>When you pay matters.</b> Those two questions sort every cost, and the war chest is the most believable." },
+        { who: "eagle",   mood: "worried", prop: "furnace",    line: "I made them believe me. So they stopped buying and built their own.",
+          say: "<b>Too believable backfires.</b> Convince the Panda you'll always cut it off, and it builds its own." },
+        { who: "tiger",   mood: "happy",   prop: "flashlight", line: "Why guess? Let the inspectors in and we can just look.",
+          say: "<b>Looking beats guessing.</b> Checking can replace costly signals, and it changes who wins at the table." },
+        { who: "bamboo",  mood: "happy",   prop: null,         line: "I read the giants' bills, not their words. I bend, and my roots stay put.",
+          say: "<b>Small players can bend.</b> Bending between the giants is a strategy while the roots hold." }
+      ];
+      var talk = h("div", "ts-rc-talk");
+      var icon = h("div", "ts-rc-icon");
+      var bub = bubble("", "ts-rc-bubble");
+      talk.appendChild(icon); talk.appendChild(bub);
+      var line = h("div", "ts-rc-line");
+      var figs = LESSONS.map(function(l, i){
+        var spot = h("button", "ts-rc-spot");
+        spot.type = "button";
+        spot.appendChild(crit(l.who, "neutral", 72));
+        spot.appendChild(h("span", "ts-rc-num", String(i + 1)));
+        spot.addEventListener("click", function(){ show(i); });
+        line.appendChild(spot);
+        return spot;
       });
-      var five = h("div", "ts-recap-card ts-recap-five");
-      five.appendChild(crit("bamboo", "happy", 40));
-      five.appendChild(h("div", "ts-recap-t", "5. Small players can bend."));
-      five.appendChild(h("div", "ts-recap-s", "A middle power reads the giants' bills, not their words. Bending between them is a strategy, as long as the roots hold."));
-      grid.appendChild(five);
-      this.body.appendChild(grid);
+      var seen = {};
+      function show(i){
+        var l = LESSONS[i];
+        figs.forEach(function(f, j){
+          f.classList.toggle("is-on", j === i);
+          mood(f.firstChild, j === i ? l.mood : "neutral");
+        });
+        seen[i] = true; figs[i].classList.add("is-seen");
+        icon.innerHTML = "";
+        if(l.prop) icon.appendChild(prop(l.prop));
+        bub.innerHTML = "“" + l.line.replace(/^“|”$/g, "") + "”";
+        bub.style.setProperty("--tail", Math.max(14, Math.round((i + .5) * 132 - 78 - 7)) + "px");
+        var left = LESSONS.length - Object.keys(seen).length;
+        self.say(l.say + (left ? " <span class='ts-rc-hint'>" + (5 - left) + "/5</span>" : ""));
+        sfx("squeak", .3);
+      }
+      this.body.appendChild(talk);
+      this.body.appendChild(line);
+      this.body.appendChild(h("div", "ts-caption ts-rc-cite", "From Fearon (1997) on tying hands vs sinking costs, and Quek (2021) on four kinds of cost."));
       var more = h("div", "ts-more");
       more.appendChild(button("play again", "ghost", function(){ TS.state.choices = []; TS.state.game = null; publish("slideshow/goto", ["ts_title"]); }));
       more.appendChild(button("bonus: hard mode", "ghost", function(){ publish("slideshow/goto", ["signaling_level1"]); }));
       this.body.appendChild(more);
-      this.say("Based on Fearon (1997) on <b>tying hands vs sinking costs</b>, and Quek (2021) on <b>four kinds of cost</b>.");
+      show(0);
       this.next("the theory →");
     }
   };
